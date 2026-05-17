@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UGES | Partner Explorer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #FF2E63;
+            --blue: #3498db;
+            --dark: #0f172a;
+            --white: #ffffff;
+            --bg-light: #f8fafc;
+            --border: rgba(0, 0, 0, 0.08);
+            --text-main: #1e293b;
+            --text-dim: #64748b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background: var(--bg-light); color: var(--text-main); font-family: 'Outfit', sans-serif; }
+
+        .navbar {
+            background: #fff;
+            padding: 15px 5%;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0; z-index: 1000;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .back-btn {
+            background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-main); margin-right: 20px;
+            transition: transform 0.3s;
+        }
+        .back-btn:hover { transform: translateX(-5px); color: var(--primary); }
+
+        .container { padding: 40px 5%; max-width: 1400px; margin: 0 auto; min-height: 80vh; }
+
+        .header { margin-bottom: 40px; text-align: center; animation: fadeInDown 0.8s ease; }
+        .header h1 { font-size: 2.5rem; font-weight: 800; color: var(--dark); letter-spacing: -0.5px; }
+        .header p { color: var(--text-dim); margin-top: 8px; font-size: 1.1rem; }
+
+        /* --- STEPS --- */
+        .step-container { display: none; animation: fadeInUp 0.5s ease; width: 100%; }
+        .step-container.active { display: block; }
+
+        /* Step 1: Location Filter */
+        .filter-box {
+            background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            padding: 40px; border-radius: 30px; border: 1px solid var(--border); box-shadow: 0 15px 50px rgba(0,0,0,0.05);
+            max-width: 800px; margin: 0 auto; text-align: center;
+            position: relative; overflow: hidden;
+        }
+        .filter-box::after {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(circle at 20% 20%, rgba(255, 46, 99, 0.05) 0 2px, transparent 0) 0 0 / 40px 40px,
+                        radial-gradient(circle at 30% 30%, rgba(52, 152, 219, 0.04) 0 3px, transparent 0) 20px 20px / 60px 60px;
+            opacity: 0.8; z-index: -1; animation: bubbleDrift 15s linear infinite;
+        }
+
+        .location-chips { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin-top: 30px; }
+        .chip {
+            padding: 12px 25px; border-radius: 35px; border: 1px solid var(--border);
+            background: #fff; cursor: pointer; font-weight: 600; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+            position: relative; overflow: hidden;
+        }
+        .chip:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-3px); box-shadow: 0 8px 20px rgba(255, 46, 99, 0.1); }
+        .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        /* Step 2: Org Grid */
+        .org-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px; margin-top: 30px; }
+        .org-card {
+            background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border-radius: 25px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); cursor: pointer; border: 1px solid var(--border);
+            position: relative; transform: translateZ(0);
+        }
+        .org-card::before {
+            content: ''; position: absolute; inset: -2px;
+            background: linear-gradient(110deg, transparent 0%, rgba(255, 46, 99, 0.3) 30%, transparent 60%);
+            opacity: 0; transform: translateX(-100%); transition: all 0.8s cubic-bezier(.2,.8,.2,1); z-index: 2; pointer-events: none;
+        }
+        .org-card:hover { transform: translateY(-10px) scale(1.02); border-color: var(--primary); box-shadow: 0 25px 60px rgba(0,0,0,0.1); }
+        .org-card:hover::before { opacity: 1; transform: translateX(100%); }
+
+        .org-img { width: 100%; height: 220px; object-fit: cover; transition: transform 0.6s; }
+        .org-card:hover .org-img { transform: scale(1.08); }
+        .org-info { padding: 25px; text-align: center; position: relative; z-index: 3; }
+        .org-name { font-size: 1.4rem; font-weight: 800; margin-bottom: 15px; color: var(--dark); }
+        .btn-explore {
+            background: var(--primary); color: #fff; border: none; padding: 12px 25px;
+            border-radius: 12px; font-weight: 700; cursor: pointer; width: 100%; transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(255, 46, 99, 0.2);
+        }
+        .btn-explore:hover { background: #e82455; transform: scale(1.02); }
+
+        .items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; margin-top: 30px; }
+        .item-card {
+            background: #fff; border-radius: 25px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 1px solid var(--border); padding: 20px; transition: all 0.4s;
+            display: flex; flex-direction: column;
+            position: relative;
+        }
+        .item-card:hover { transform: translateY(-8px); border-color: var(--blue); box-shadow: 0 15px 40px rgba(0,0,0,0.08); }
+        .item-img { width: 100%; height: 200px; object-fit: cover; border-radius: 18px; margin-bottom: 20px; }
+        .item-title { font-size: 1.25rem; font-weight: 800; margin-bottom: 8px; color: var(--dark); }
+        .item-desc { 
+            font-size: 0.95rem; color: var(--text-dim); margin-bottom: 20px; 
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+            line-clamp: 2;
+            overflow: hidden; line-height: 1.5; min-height: 2.85rem;
+        }
+        .item-price { 
+            font-size: 1.2rem; font-weight: 800; color: var(--primary); margin-bottom: 20px; 
+            background: rgba(255,46,99,0.05); display: inline-block; padding: 6px 15px; border-radius: 12px;
+        }
+        .btn-buy {
+            background: #25D366; color: #fff; border: none; padding: 16px;
+            border-radius: 18px; font-weight: 800; cursor: pointer; width: 100%;
+            display: flex; align-items: center; justify-content: center; gap: 10px; transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(37, 211, 102, 0.2); text-transform: uppercase; letter-spacing: 1px;
+            font-size: 0.85rem;
+        }
+        .btn-buy:hover { background: #20BA56; transform: scale(1.03); box-shadow: 0 10px 25px rgba(37, 211, 102, 0.3); }
+        .btn-secondary { background: #64748b; margin-top: auto; }
+
+        .loading-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.85); backdrop-filter: blur(10px);
+            display: flex; justify-content: center; align-items: center; font-size: 1.5rem; font-weight: 700; z-index: 10000;
+        }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes bubbleDrift { 0% { background-position: 0 0; } 100% { background-position: 100px 100px; } }
+
+        @media (max-width: 768px) {
+            .org-grid { grid-template-columns: 1fr; }
+            .items-grid { grid-template-columns: 1fr; }
+            .header h1 { font-size: 2rem; }
+            .filter-box { padding: 25px; }
+        }
+
+        /* --- Search Bar Styles --- */
+        .search-wrapper {
+            margin-bottom: 25px;
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto 30px;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 16px 25px 16px 55px;
+            border-radius: 20px;
+            border: 2px solid var(--border);
+            background: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--dark);
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.03);
+            outline: none;
+        }
+
+        .search-bar:focus {
+            border-color: var(--primary);
+            box-shadow: 0 15px 35px rgba(255, 46, 99, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-dim);
+            font-size: 1.2rem;
+            pointer-events: none;
+            transition: color 0.3s;
+        }
+
+        .search-bar:focus + .search-icon {
+            color: var(--primary);
+        }
+        .notification-container {
+            position: fixed; bottom: 20px; right: 20px; z-index: 10000;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .toast {
+            padding: 12px 25px; border-radius: 10px; color: #fff; font-weight: 600;
+            animation: slideInRight 0.3s ease;
+        }
+        .toast-green { background: #10b981; }
+        .toast-yellow { background: #f59e0b; }
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <button class="back-btn" id="navBack"><i class="fas fa-arrow-left"></i></button>
+        <img src="assets/logo.png" alt="Logo" style="height: 35px; margin-right: 10px;">
+        <span style="font-weight: 800; letter-spacing: 1px;">UGES PARTNER EXPLORER</span>
+    </nav>
+
+    <div class="container">
+        <div class="header">
+            <h1 id="categoryTitle">Industry Category</h1>
+            <p>Find the best local partners near you.</p>
+        </div>
+
+        <!-- STEP 1: SELECT LOCATION -->
+        <div class="step-container active" id="stepLocation">
+            <div class="filter-box">
+                <h3>Select Your Location</h3>
+                <p style="color: var(--text-dim); margin-bottom: 25px;">Showing locations where partners are active.</p>
+                
+                <!-- Search Bar -->
+                <div class="search-wrapper">
+                    <input type="text" id="locationSearch" class="search-bar" placeholder="enter youre location to search">
+                    <i class="fas fa-search search-icon"></i>
+                </div>
+
+                <div class="location-chips" id="locationList">
+                    <!-- Dynamic locations chips -->
+                    <p style="opacity: 0.5;">Searching for partners...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 2: SELECT ORGANIZATION -->
+        <div class="step-container" id="stepOrgs">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 id="locationHeadline">Partners in [Location]</h3>
+                <button class="chip" onclick="showStep('stepLocation')">Change Location</button>
+            </div>
+            <div class="org-grid" id="orgGrid"></div>
+        </div>
+
+        <!-- STEP 3: ITEMS -->
+        <div class="step-container" id="stepItems">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 id="orgHeadline">Items by [Organization]</h3>
+                <button class="chip" onclick="showStep('stepOrgs')">Back to Partners</button>
+            </div>
+            <div class="items-grid" id="itemsGrid"></div>
+        </div>
+    </div>
+
+    <div id="loading" class="loading-overlay" style="display: none;">
+        <div style="text-align: center;">
+            <i class="fas fa-circle-notch fa-spin"></i><br>
+            <span style="font-size: 1rem; margin-top: 10px; display: block;">Fetching data...</span>
+        </div>
+    </div>
+
+    <div id="notificationArea" class="notification-container"></div>
+
+    <script type="module">
+        import { db, collection, getDocs, doc, getDoc, setDoc, query, where, onSnapshot, addDoc, deleteDoc } from './js/script.js';
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const category = urlParams.get('cat');
+        document.getElementById('categoryTitle').textContent = category;
+
+        let allPartners = [];
+        let selectedLocation = '';
+        let selectedPartner = null;
+
+        document.getElementById('navBack').addEventListener('click', () => {
+            const active = document.querySelector('.step-container.active').id;
+            if (active === 'stepLocation') {
+                if (window.history.length > 1) window.history.back();
+                else window.location.href = 'home.html';
+            }
+            else if (active === 'stepOrgs') showStep('stepLocation');
+            else showStep('stepOrgs');
+        });
+
+        async function init() {
+            showLoading(true);
+            allPartners = []; // Reset current list
+            try {
+                // Fetch all suppliers to perform comprehensive discovery
+                const snap = await getDocs(collection(db, "suppliers"));
+                
+                // Trim and normalize the search category from the URL
+                const urlCat = (category || "").trim().toLowerCase();
+                
+                snap.forEach(d => {
+                    const data = d.data();
+                    // Check for multiple possible category field names (category, Category, industry, Industry)
+                    const rawCat = data.category || data.Category || data.industry || data.Industry || "";
+                    const partnerCat = rawCat.toString().trim().toLowerCase();
+                    
+                    // Match category (unifying slashes and common naming variations)
+                    if (partnerCat === urlCat || partnerCat.replace(/\s/g, '') === urlCat.replace(/\s/g, '')) {
+                        // Sometimes saved as location, Location, opLocation, suppliedLocation, or region
+                        const rawLoc = data.location || data.Location || data.opLocation || data.suppliedLocation || data.region || data.address || "";
+                        const normalizedLoc = (rawLoc || "").toString().trim();
+                        
+                        allPartners.push({ 
+                            ...data, 
+                            id: d.id,
+                            location: normalizedLoc || "Global" // Standardize with a fallback
+                        });
+                    }
+                });
+
+                const list = document.getElementById('locationList');
+                if (allPartners.length === 0) {
+                    list.innerHTML = `<div style="text-align:center; padding: 2rem; opacity: 0.7;">
+                        <i class="fas fa-search" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+                        <p>No partners found for category: <b>${category}</b> yet.</p>
+                        <p style="font-size: 0.85rem; margin-top: 5px;">We're currently onboarding ${category} specialists in your area.</p>
+                    </div>`;
+                } else {
+                    // Extract unique locations with normalization (Title Case) to avoid duplicates like "Vijayawada" vs "vijayawada"
+                    const locationsSet = new Set();
+                    allPartners.forEach(p => {
+                        const l = p.location;
+                        if (l && l.length > 1) {
+                            const formatted = l.toLowerCase().split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+                            locationsSet.add(formatted);
+                            // Also update the object's location property for filtering
+                            p.location = formatted;
+                        } else if (l === "Global") {
+                            locationsSet.add("Global");
+                        }
+                    });
+                    
+                    const locations = Array.from(locationsSet).sort();
+                    
+                    if (locations.length === 0) {
+                        list.innerHTML = `<div style="text-align:center; padding: 2rem; opacity: 0.7;">
+                            <i class="fas fa-map-marker-slash" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+                            <p>We found ${allPartners.length} partners, but they haven't specified their service area yet.</p>
+                        </div>`;
+                    } else {
+                        renderLocationChips(locations);
+                        
+                        // Setup search functionality
+                        const searchInput = document.getElementById('locationSearch');
+                        searchInput.addEventListener('input', (e) => {
+                            const query = e.target.value.toLowerCase().trim();
+                            if (!query) {
+                                renderLocationChips(locations);
+                                return;
+                            }
+
+                            // Filter and sort: matches at top, others below
+                            const matches = locations.filter(loc => loc.toLowerCase().includes(query));
+                            const nonMatches = locations.filter(loc => !loc.toLowerCase().includes(query));
+                            
+                            // Combine them as requested: matching first, then the rest
+                            renderLocationChips([...matches, ...nonMatches], query);
+                        });
+                    }
+                }
+            } catch (err) {
+                console.error("Critical discovery error:", err);
+                document.getElementById('locationList').innerHTML = `<p style="color: var(--primary); padding: 2rem; text-align:center;">
+                    <i class="fas fa-wifi"></i> Discovery synchronization failed. Please check your connection.</p>`;
+            }
+            showLoading(false);
+        }
+
+        function renderLocationChips(locs, query = "") {
+            const list = document.getElementById('locationList');
+            list.innerHTML = '';
+            
+            locs.forEach(loc => {
+                const chip = document.createElement('div');
+                chip.className = 'chip';
+                
+                // Highlight matches if search is active
+                if (query && loc.toLowerCase().includes(query)) {
+                    chip.style.borderColor = 'var(--primary)';
+                    chip.style.backgroundColor = 'rgba(255, 46, 99, 0.05)';
+                    chip.innerHTML = `<i class="fas fa-map-marker-alt" style="margin-right: 8px;"></i>${loc}`;
+                } else {
+                    chip.textContent = loc;
+                }
+                
+                chip.onclick = () => selectLocation(loc);
+                list.appendChild(chip);
+            });
+        }
+
+        window.selectLocation = (loc) => {
+            selectedLocation = loc;
+            document.getElementById('locationHeadline').textContent = `Partners in ${loc}`;
+            const grid = document.getElementById('orgGrid');
+            grid.innerHTML = '';
+            
+            const filtered = allPartners.filter(p => p.location === loc);
+            filtered.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'org-card';
+                card.innerHTML = `
+                    <img src="${p.photo}" class="org-img">
+                    <div class="org-info">
+                        <div class="org-name">${p.name}</div>
+                        <button class="btn-explore">Explore Items</button>
+                    </div>
+                `;
+                card.onclick = () => selectPartner(p);
+                grid.appendChild(card);
+            });
+            showStep('stepOrgs');
+        }
+
+        async function selectPartner(partner) {
+            selectedPartner = partner;
+            document.getElementById('orgHeadline').textContent = `Items by ${partner.name}`;
+            showLoading(true);
+            const grid = document.getElementById('itemsGrid');
+            grid.innerHTML = '';
+
+            try {
+                const itemSnap = await getDocs(collection(db, "suppliers", partner.id, "items"));
+                if (itemSnap.empty) {
+                    grid.innerHTML = '<p style="grid-column:1/-1; text-align:center;">This partner has no items listed.</p>';
+                } else {
+                    itemSnap.forEach(d => {
+                        const item = d.data();
+                        const card = document.createElement('div');
+                        card.className = 'item-card';
+                        card.id = `item-card-${item.id}`;
+                        
+                        const img = document.createElement('img');
+                        img.src = item.photo;
+                        img.className = 'item-img';
+                        card.appendChild(img);
+
+                        const title = document.createElement('h4');
+                        title.className = 'item-title';
+                        title.textContent = item.title;
+                        card.appendChild(title);
+
+                        const desc = document.createElement('p');
+                        desc.className = 'item-desc';
+                        desc.textContent = item.description;
+                        card.appendChild(desc);
+
+                        const price = document.createElement('p');
+                        price.className = 'item-price';
+                        price.textContent = `₹${item.minPrice} - ₹${item.maxPrice}`;
+                        card.appendChild(price);
+
+                        const btnContainer = document.createElement('div');
+                        btnContainer.style.display = 'flex';
+                        btnContainer.style.flexDirection = 'column';
+                        btnContainer.style.gap = '10px';
+                        btnContainer.style.marginTop = 'auto'; // Push to bottom
+
+                        const quoteBtn = document.createElement('button');
+                        quoteBtn.className = 'btn-buy';
+                        quoteBtn.id = `quote-btn-${item.id}`;
+                        quoteBtn.innerHTML = '<i class="fab fa-whatsapp"></i> Send for Quotation';
+                        quoteBtn.onclick = (e) => {
+                            e.stopPropagation();
+                            sendQuotationRequest(item, partner);
+                        };
+                        btnContainer.appendChild(quoteBtn);
+
+                        const completeBtn = document.createElement('button');
+                        completeBtn.className = 'btn-buy btn-secondary';
+                        completeBtn.id = `complete-btn-${item.id}`;
+                        completeBtn.disabled = true;
+                        completeBtn.innerHTML = '<i class="fas fa-check-circle"></i> Quotation Completed';
+                        completeBtn.onclick = (e) => {
+                            e.stopPropagation();
+                            const orderId = completeBtn.getAttribute('data-order-id');
+                            window.location.href = `product-payment.html?orderId=${orderId}`;
+                        };
+                        btnContainer.appendChild(completeBtn);
+
+                        const cancelBtn = document.createElement('button');
+                        cancelBtn.className = 'btn-buy';
+                        cancelBtn.id = `cancel-btn-${item.id}`;
+                        cancelBtn.style.background = '#64748b';
+                        cancelBtn.style.display = 'none'; // Hidden until quotation complete
+                        cancelBtn.innerHTML = '<i class="fas fa-times-circle"></i> Cancel Order';
+                        cancelBtn.onclick = (e) => {
+                            e.stopPropagation();
+                            const orderId = cancelBtn.getAttribute('data-order-id');
+                            window.cancelProductOrder(orderId, partner.id);
+                        };
+                        btnContainer.appendChild(cancelBtn);
+
+                        card.appendChild(btnContainer);
+                        grid.appendChild(card);
+                    });
+                }
+            } catch (err) {
+                console.error(err);
+            }
+            showLoading(false);
+            showStep('stepItems');
+        }
+
+        async function sendQuotationRequest(item, partner) {
+            const customerEmail = localStorage.getItem('uges_customer_email');
+            let customerData = { name: 'Guest Customer', phone: 'Unknown' };
+
+            try {
+                if (customerEmail) {
+                    const cSnap = await getDoc(doc(db, "customers", customerEmail));
+                    if (cSnap.exists()) customerData = cSnap.data();
+                }
+
+                const orderData = {
+                    type: 'product',
+                    itemId: item.id,
+                    itemName: item.title,
+                    itemPhoto: item.photo,
+                    partnerId: partner.id,
+                    partnerName: partner.name,
+                    partnerPhone: partner.phone || partner.whatsapp || '9346686110',
+                    customerName: customerData.name,
+                    customerEmail: customerEmail || 'guest',
+                    customerPhone: customerData.phone || customerData.whatsapp || 'Unknown',
+                    status: 'quotation_pending',
+                    quotation_status: 'pending',
+                    timestamp: Date.now()
+                };
+
+                const orderRef = await addDoc(collection(db, "product_orders"), orderData);
+                const orderId = orderRef.id;
+
+                // 2. Create initial entry in Partner History (using setDoc with orderId)
+                await setDoc(doc(db, "suppliers", partner.id, "history", orderId), {
+                    ...orderData,
+                    orderId: orderId,
+                    payment_status: 'pending'
+                });
+
+                setupOrderListener(orderId, item.id);
+
+                const btn = document.getElementById(`quote-btn-${item.id}`);
+                btn.disabled = true;
+                btn.style.background = '#94a3b8';
+                btn.innerHTML = '<i class="fas fa-clock"></i> Waiting for Admin...';
+
+                const adminPhone = "9346686110";
+                const negotiationLink = `${window.location.origin}/admin-product-quotation.html?orderId=${orderId}`;
+                
+                const partnerMobile = partner.phone || partner.whatsapp || 'N/A';
+                
+                const message = `*UGES PRODUCT QUOTATION*\n\n` +
+                    `*Supplier/Partner Details*\n` +
+                    `Name: ${partner.name}\n` +
+                    `Mobile: ${partnerMobile}\n\n` +
+                    `*Customer Details*\n` +
+                    `Name: ${customerData.name}\n` +
+                    `Phone: ${customerData.phone || 'N/A'}\n\n` +
+                    `*Item Details*\n` +
+                    `Title: ${item.title}\n` +
+                    `ID: ${item.id}\n\n` +
+                    `*NEGOTIATION LINK:*\n${negotiationLink}`;
+                
+                window.open(`https://wa.me/${adminPhone}?text=${encodeURIComponent(message)}`, '_blank');
+            } catch (err) {
+                console.error("Quotation request failed:", err);
+                alert("Failed to send request.");
+            }
+        }
+
+        function setupOrderListener(orderId, itemId) {
+            onSnapshot(doc(db, "product_orders", orderId), async (snap) => {
+                if (snap.exists()) {
+                    const data = snap.data();
+                    if (data.quotation_status === 'completed') {
+                        const completeBtn = document.getElementById(`complete-btn-${itemId}`);
+                        const cancelBtn = document.getElementById(`cancel-btn-${itemId}`);
+                        
+                        // Calculate GST
+                        const negotiated = parseFloat(data.negotiated_amount || 0);
+                        const gst = negotiated * 0.18;
+                        const finalAmount = Math.ceil(negotiated + gst);
+
+                        // Fetch Customer State from memory or Firestore
+                        let customerState = localStorage.getItem('uges_customer_state') || '';
+                        if (!customerState && data.customerEmail) {
+                            try {
+                                const cSnap = await getDoc(doc(db, "customers", data.customerEmail));
+                                if (cSnap.exists()) {
+                                    customerState = cSnap.data().state || '';
+                                }
+                            } catch (e) {
+                                console.error("Error fetching state:", e);
+                            }
+                        }
+
+                        let gstMessage = "";
+                        const stateStr = customerState || 'your state';
+                        if (stateStr.toLowerCase() === "andhra pradesh") {
+                            gstMessage = `your'e from ${stateStr} so you just also wants to pay 9% SGST and 9% cgst`;
+                        } else {
+                            gstMessage = `your'e state is ${stateStr} so you want pay 18%gst`;
+                        }
+
+                        if (completeBtn) {
+                            completeBtn.disabled = false;
+                            completeBtn.style.background = '#FF2E63';
+                            completeBtn.setAttribute('data-order-id', orderId);
+                            completeBtn.innerHTML = `
+                                <div style="display:flex; flex-direction:column; align-items:center; gap:5px; padding:10px;">
+                                    <span><i class="fas fa-check-circle"></i> Quotation Approved (₹${finalAmount})</span>
+                                    <small style="text-transform:none; font-size:0.75rem; opacity:0.9; line-height:1.2;">${gstMessage}</small>
+                                </div>
+                            `;
+                            
+                            const quoteBtn = document.getElementById(`quote-btn-${itemId}`);
+                            if (quoteBtn) quoteBtn.innerHTML = '<i class="fab fa-whatsapp"></i> Quotation Set';
+                        }
+
+                        if (cancelBtn) {
+                            cancelBtn.style.display = 'flex';
+                            cancelBtn.setAttribute('data-order-id', orderId);
+                        }
+                    }
+                }
+            });
+        }
+
+        window.cancelProductOrder = async (orderId, partnerId) => {
+            const confirmCancel = confirm("Are you sure you want to cancel this product order?");
+            if (!confirmCancel) return;
+
+            try {
+                // Delete from product_orders
+                await deleteDoc(doc(db, "product_orders", orderId));
+                // Delete from supplier history
+                await deleteDoc(doc(db, "suppliers", partnerId, "history", orderId));
+                
+                alert("Product order cancelled.");
+                window.location.href = 'home.html';
+            } catch (err) {
+                console.error("Cancellation error:", err);
+                alert("Failed to cancel order.");
+            }
+        };
+
+
+        window.showStep = function(id) {
+            document.querySelectorAll('.step-container').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'flex' : 'none';
+        }
+
+        init();
+    </script>
+</body>
+</html>

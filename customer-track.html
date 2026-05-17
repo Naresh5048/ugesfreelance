@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Your Expert | UGES</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Step 3: Leaflet implementation -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        :root {
+            --blue: #1e293b;
+            --pink: #FF2E63;
+            --active-green: #22c55e;
+            --border: #e2e8f0;
+        }
+
+        body { font-family: 'Outfit', sans-serif; margin: 0; background: #fff; overflow-x: hidden; }
+
+        #map {
+            width: 100%;
+            height: 65vh;
+            border-bottom: 3px solid var(--border);
+            z-index: 1;
+        }
+
+        .tracking-info {
+            padding: 2.5rem;
+            text-align: center;
+        }
+
+        .expert-card {
+            background: #f8fafc;
+            border-radius: 24px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-align: left;
+            margin-bottom: 2rem;
+            border: 2px solid var(--border);
+        }
+
+        .expert-photo {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #fff;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .expert-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--blue);
+        }
+
+        .expert-sub {
+            color: var(--active-green);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .status-pill {
+            display: inline-block;
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--active-green);
+            padding: 6px 20px;
+            border-radius: 30px;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-call {
+            background: var(--blue);
+            color: #fff;
+            padding: 1.2rem;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .distance-display {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--pink);
+            margin-bottom: 5px;
+        }
+
+        .eta-text {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Custom Markers */
+        .ping-marker {
+            width: 20px;
+            height: 20px;
+            background: var(--pink);
+            border-radius: 50%;
+            border: 4px solid white;
+            box-shadow: 0 0 0 10px rgba(255, 46, 99, 0.2);
+            animation: ping 2s infinite;
+        }
+
+        @keyframes ping {
+            0% { box-shadow: 0 0 0 0 rgba(255, 46, 99, 0.5); }
+            70% { box-shadow: 0 0 0 20px rgba(255, 46, 99, 0); }
+            100% { box-shadow: 0 0 0 30px rgba(255, 46, 99, 0); }
+        }
+
+        /* Arrival Modal */
+        #arrivalModal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 9999;
+            display: none;
+            align-items: center; justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .arrival-card {
+            background: #fff;
+            width: 90%;
+            max-width: 400px;
+            padding: 2.5rem;
+            border-radius: 30px;
+            text-align: center;
+            position: relative;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .close-arrival {
+            position: absolute;
+            top: 20px; right: 20px;
+            font-size: 1.5rem;
+            color: #94a3b8;
+            cursor: pointer;
+        }
+
+        .arrival-icon { font-size: 4rem; color: var(--active-green); margin-bottom: 1rem; }
+        .arrival-title { font-size: 1.8rem; font-weight: 800; color: var(--blue); margin-bottom: 0.5rem; }
+        .arrival-expert { color: #64748b; margin-bottom: 2rem; }
+
+        .arrival-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .btn-arrival {
+            padding: 1rem; border-radius: 12px; border: none; font-weight: 700;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+            text-decoration: none; font-size: 0.9rem;
+        }
+        .btn-arrival.wa { background: #25D366; color: #fff; }
+        .btn-arrival.call { background: var(--blue); color: #fff; }
+
+        /* Engineer Profile Detail Card */
+        .partner-details {
+            background: var(--blue);
+            color: #fff;
+            padding: 2.5rem;
+            border-radius: 40px 40px 0 0;
+            margin-top: 2rem;
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.1);
+        }
+        .partner-credential-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+        .partner-id-preview {
+            width: 100%;
+            height: 180px;
+            background: #fff;
+            border-radius: 20px;
+            margin-top: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px dashed rgba(255,255,255,0.2);
+        }
+        .partner-id-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="map"></div>
+
+    <div class="tracking-info">
+        <div class="status-pill" id="statusPill">EXPERT ON THE WAY</div>
+        
+        <div class="expert-card">
+            <img src="assets/logo.png" class="expert-photo" id="ePhoto">
+            <div>
+                <div class="expert-name" id="eName">Assigning Expert...</div>
+                <div class="expert-sub" id="eSub"><i class="fas fa-check-circle"></i> UGES Authorized Partner</div>
+            </div>
+        </div>
+
+        <div class="distance-display" id="distMetric">-- km Away</div>
+        <p class="eta-text" id="etaMetric">Connecting to GPS transmitter...</p>
+
+        <div style="display:flex; gap:10px; margin-bottom: 2rem;">
+            <a href="#" class="btn-call" id="callBtn" style="flex:1"><i class="fas fa-phone"></i> Call</a>
+            <a href="#" class="btn-call" id="waBtn" style="background:#25D366; flex:1"><i class="fab fa-whatsapp"></i> Wh.App</a>
+        </div>
+
+        <!-- Detailed Partner Profile -->
+        <div class="partner-details">
+            <h3 style="margin-top:0">Partner Credentials</h3>
+            <div class="partner-credential-item" id="p_phone_val">
+                <i class="fas fa-phone-alt"></i> <span>-</span>
+            </div>
+            <div class="partner-credential-item" id="p_services_val">
+                <i class="fas fa-tools"></i> <span>-</span>
+            </div>
+            <div class="partner-credential-item" id="p_id_val">
+                <i class="fas fa-id-card"></i> <span>Verified Partner ID</span>
+            </div>
+            
+            <div class="partner-id-preview" onclick="openIdInNewTab()">
+                <img id="p_id_img" src="assets/logo.png" class="partner-id-img">
+            </div>
+            <p style="font-size:0.75rem; opacity:0.6; margin-top:1rem; text-align:center;">
+                Official UGES Authorization Document. Identity and expertise verified by UGES Security.
+            </p>
+        </div>
+    </div>
+
+    <!-- Arrival Modal -->
+    <div id="arrivalModal">
+        <div class="arrival-card">
+            <i class="fas fa-times close-arrival" onclick="closeArrival()"></i>
+            <div class="arrival-icon"><i class="fas fa-map-marker-check"></i></div>
+            <div class="arrival-title">Expert Arrived!</div>
+            <p class="arrival-expert" id="arrivalSub">Your expert is now at your destination.</p>
+            
+            <div class="arrival-actions">
+                <a href="#" id="modalWa" class="btn-arrival wa"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+                <a href="#" id="modalCall" class="btn-arrival call"><i class="fas fa-phone-alt"></i> Call Now</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase System -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBz_Sw2rxsJHE82wwyMinmsLxaLsf8_eik",
+            authDomain: "uges-bc814.firebaseapp.com",
+            projectId: "uges-bc814",
+            storageBucket: "uges-bc814.firebasestorage.app",
+            messagingSenderId: "257287676579",
+            appId: "1:257287676579:web:99647b04bcaacd49a81516"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const orderId = urlParams.get('orderId');
+
+        if (!orderId) {
+            alert("Order Tracking ID Missing!");
+            window.location.href = 'home.html';
+        }
+
+        // Initialize Map (Start with world view, wait for data)
+        const map = L.map('map').setView([17.3850, 78.4867], 2);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+        let customerMarker = null;
+        let engineerMarker = null;
+        let engineerProfile = null;
+
+        window.closeArrival = () => {
+            window.location.href = 'home.html';
+        };
+
+        // Listener for Live Updates (Firestore Version)
+        onSnapshot(doc(db, "orders", orderId), async (snapshot) => {
+            const data = snapshot.data();
+            if (!data) return;
+
+            // Step 1: Fetch Engineer Details from Firestore if not already fetched
+            if (data.engineer_id && (!engineerProfile || engineerProfile.id !== data.engineer_id)) {
+                console.log("TRACK: Fetching Engineer Profile...", data.engineer_id);
+                try {
+                    const eSnap = await getDoc(doc(db, "engineers", data.engineer_id));
+                    if (eSnap.exists()) {
+                        engineerProfile = { id: data.engineer_id, ...eSnap.data() };
+                        document.getElementById('eName').innerText = engineerProfile.name;
+                        document.getElementById('ePhoto').src = engineerProfile.photo || 'assets/logo.png';
+                        document.getElementById('eSub').innerText = `${engineerProfile.domain || 'Expert'} Specialist`;
+                        
+                        const techPhone = engineerProfile.phone || engineerProfile.idProofNum || "";
+                        document.getElementById('callBtn').href = `tel:${techPhone}`;
+                        document.getElementById('waBtn').href = `https://wa.me/${techPhone}?text=Hello, I am the customer for order ${orderId}`;
+                        document.getElementById('modalCall').href = `tel:${techPhone}`;
+                        document.getElementById('modalWa').href = `https://wa.me/${techPhone}?text=Hello, I see you have arrived.`;
+
+                        // Populate Detail Card
+                        document.getElementById('p_phone_val').querySelector('span').innerText = techPhone;
+                        document.getElementById('p_services_val').querySelector('span').innerText = (engineerProfile.works || []).join(', ') || 'General Engineering';
+                        if (engineerProfile.photo) {
+                            document.getElementById('p_id_img').src = engineerProfile.photo;
+                        }
+                    }
+                } catch (err) {
+                    console.error("TRACK: Failed to load engineer profile", err);
+                }
+            }
+
+            // Update Status Display
+            const statusLabels = {
+                'pending': 'WAITING FOR ASSIGNMENT',
+                'on_the_way': 'EXPERT ON THE WAY',
+                'arrived': 'EXPERT ARRIVED',
+                'completed': 'MISSION COMPLETED'
+            };
+            if (data.status) {
+                document.getElementById('statusPill').innerText = statusLabels[data.status] || data.status.toUpperCase();
+            }
+
+            // Step 2: Live Location Updates
+            if (data.customer_lat && data.customer_lng) {
+                if (!customerMarker) {
+                    customerMarker = L.marker([data.customer_lat, data.customer_lng]).addTo(map).bindPopup("You are here");
+                    map.setView([data.customer_lat, data.customer_lng], 14);
+                }
+            }
+
+            if (data.status === 'arrived') {
+                document.getElementById('arrivalModal').style.display = 'flex';
+                document.getElementById('statusPill').innerText = "EXPERT ARRIVED";
+            }
+
+            if (data.engineer_lat && data.engineer_lng) {
+                const engPos = [data.engineer_lat, data.engineer_lng];
+                if (!engineerMarker) {
+                    const engIcon = L.divIcon({ className: 'ping-marker', iconSize: [20, 20] });
+                    engineerMarker = L.marker(engPos, { icon: engIcon }).addTo(map).bindPopup("Your Engineer");
+                } else {
+                    engineerMarker.setLatLng(engPos);
+                }
+
+                if(data.customer_lat && data.customer_lng) {
+                    const dist = calculateDistance(data.customer_lat, data.customer_lng, data.engineer_lat, data.engineer_lng);
+                    document.getElementById('distMetric').innerText = `${dist.toFixed(2)} km Away`;
+                    document.getElementById('etaMetric').innerText = `Arrival status: ${data.status.toUpperCase()}`;
+                }
+            }
+        });
+
+        // Haversine Implementation
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+                      Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+
+    </script>
+</body>
+</html>

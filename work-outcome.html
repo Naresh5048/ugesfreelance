@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Work Outcome | UGES</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --blue: #1e293b; --green: #22c55e; --pink: #FF2E63; }
+        body { font-family: 'Outfit', sans-serif; margin: 0; background: #f8fafc; padding: 2rem; }
+        .card { background: #fff; padding: 2.5rem; border-radius: 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.05); text-align: center; max-width: 500px; margin: 0 auto; }
+        h1 { font-size: 1.8rem; color: var(--blue); margin-bottom: 2rem; }
+        
+        .outcome-options { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 2.5rem; }
+        .option-card {
+            border: 2px solid #e2e8f0;
+            padding: 1.5rem;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .option-card i { font-size: 2rem; margin-bottom: 10px; display: block; }
+        .option-card.active { border-color: var(--blue); background: rgba(30, 41, 59, 0.05); transform: translateY(-5px); }
+        .option-card.active i { color: var(--blue); }
+
+        #remarkBox { display: none; margin-bottom: 2rem; }
+        textarea { width: 100%; height: 100px; border-radius: 12px; border: 1px solid #e2e8f0; padding: 15px; font-family: inherit; }
+
+        .btn-submit {
+            background: var(--blue);
+            color: #fff;
+            padding: 1.2rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            width: 100%;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>Outcome Analysis</h1>
+        <p style="color: #64748b; margin-bottom: 2rem;">Was the service successfully completed?</p>
+
+        <div class="outcome-options">
+            <div class="option-card" id="optCompleted" onclick="selectOutcome('completed')">
+                <i class="fas fa-check-circle" style="color:var(--green)"></i>
+                <b>Work Completed</b>
+            </div>
+            <div class="option-card" id="optPending" onclick="selectOutcome('pending')">
+                <i class="fas fa-clock" style="color:#f59e0b"></i>
+                <b>Work Pending</b>
+            </div>
+        </div>
+
+        <div id="remarkBox">
+            <p style="text-align: left; font-size: 0.9rem; margin-bottom: 10px; color: var(--blue);">Reason for Pending Status:</p>
+            <textarea id="remarks" placeholder="Explain the issue (e.g. Parts not available, requires visit from senior, etc.)"></textarea>
+        </div>
+
+        <button class="btn-submit" id="submitBtn" onclick="submitOutcome()" disabled>Finalize Status</button>
+    </div>
+
+    <!-- Firebase -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBz_Sw2rxsJHE82wwyMinmsLxaLsf8_eik",
+            authDomain: "uges-bc814.firebaseapp.com",
+            projectId: "uges-bc814",
+            storageBucket: "uges-bc814.firebasestorage.app",
+            messagingSenderId: "257287676579",
+            appId: "1:257287676579:web:99647b04bcaacd49a81516"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const orderId = urlParams.get('orderId');
+
+        let selectedOutcome = null;
+
+        window.selectOutcome = (outcome) => {
+            selectedOutcome = outcome;
+            document.getElementById('optCompleted').classList.remove('active');
+            document.getElementById('optPending').classList.remove('active');
+            
+            if(outcome === 'completed') {
+                document.getElementById('optCompleted').classList.add('active');
+                document.getElementById('remarkBox').style.display = 'none';
+            } else {
+                document.getElementById('optPending').classList.add('active');
+                document.getElementById('remarkBox').style.display = 'block';
+            }
+            document.getElementById('submitBtn').disabled = false;
+        };
+
+        window.submitOutcome = async () => {
+            const remarkText = document.getElementById('remarks').value;
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerText = "Processing...";
+
+            const orderRef = doc(db, "orders", orderId);
+
+            try {
+                await updateDoc(orderRef, {
+                    status: 'payment_pending',
+                    outcome: selectedOutcome,
+                    remarks: selectedOutcome === 'pending' ? remarkText : 'Success',
+                    completedAt: new Date().toISOString()
+                });
+                window.location.href = `payment-page.html?orderId=${orderId}`;
+            } catch (err) {
+                console.error("Error updating outcome:", err);
+                alert("Failed to finalize status.");
+                btn.disabled = false;
+                btn.innerText = "Finalize Status";
+            }
+        };
+
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+                      Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+    </script>
+</body>
+</html>

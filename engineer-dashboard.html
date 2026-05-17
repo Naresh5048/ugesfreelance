@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Engineer Dashboard | UGES</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --blue: #1e293b;
+            --pink: #FF2E63;
+            --active-green: #22c55e;
+            --border: #e2e8f0;
+            --bg: #f8fafc;
+            --text: #1e293b;
+            --card-bg: #ffffff;
+            --shadow: rgba(0,0,0,0.05);
+        }
+
+        [data-theme="dark"] {
+            --blue: #ffffff;
+            --pink: #FF2E63;
+            --active-green: #22c55e;
+            --border: #334155;
+            --bg: #0f172a;
+            --text: #f1f5f9;
+            --card-bg: #1e293b;
+            --shadow: rgba(0,0,0,0.4);
+        }
+
+        body, html {
+            height: 100%; margin: 0; font-family: 'Outfit', sans-serif;
+            background: var(--bg); color: var(--text); transition: all 0.3s ease;
+        }
+
+        /* Navbar Styles */
+        .navbar {
+            background: var(--card-bg); border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 10px var(--shadow);
+        }
+        .nav-left { display: flex; align-items: center; gap: 12px; }
+        .nav-logo { height: 40px; }
+        .nav-title { font-size: 1.5rem; font-weight: 800; color: var(--pink); letter-spacing: 1px; }
+
+        .nav-right { display: flex; gap: 15px; }
+        .nav-btn {
+            background: none; border: none; color: var(--text); font-weight: 600; padding: 10px 15px;
+            cursor: pointer; border-radius: 8px; transition: 0.3s; display: flex; align-items: center; gap: 8px;
+        }
+        .nav-btn:hover { background: rgba(255, 46, 99, 0.1); color: var(--pink); }
+        .nav-btn i { font-size: 1.2rem; }
+
+        /* Mobile Menu */
+        .menu-toggle { display: none; font-size: 1.5rem; cursor: pointer; color: var(--text); }
+        .mobile-menu {
+            display: none; position: fixed; top: 70px; right: 2rem; background: var(--card-bg);
+            border: 1px solid var(--border); border-radius: 12px; padding: 1rem;
+            flex-direction: column; gap: 10px; z-index: 999; box-shadow: 0 10px 30px var(--shadow);
+        }
+        .mobile-menu.active { display: flex; }
+
+        @media (max-width: 768px) {
+            .nav-right { display: none; }
+            .menu-toggle { display: block; }
+        }
+
+        /* Main Sections */
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+        .dashboard-section { display: none; animation: fadeIn 0.4s ease; }
+        .dashboard-section.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Content Styles */
+        .card { background: var(--card-bg); border-radius: 20px; padding: 2.5rem; border: 1px solid var(--border); box-shadow: 0 10px 40px var(--shadow); margin-bottom: 2rem; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        /* Activation Screen Styles */
+        #duty-section { text-align: center; }
+        .btn-activate {
+            background: var(--card-bg); border: 2px solid var(--border); color: var(--text);
+            padding: 1.5rem 4rem; border-radius: 50px; font-size: 1.4rem; font-weight: 800;
+            cursor: pointer; transition: 0.4s; display: inline-flex; align-items: center; gap: 15px;
+            box-shadow: 0 10px 20px var(--shadow);
+        }
+        .btn-activate.active { background: var(--active-green); color: #fff; border-color: var(--active-green); box-shadow: 0 15px 40px rgba(34, 197, 94, 0.3); }
+
+        /* History Table Styles */
+        .history-controls { margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+        .history-table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        .history-table th { text-align: left; padding: 1rem; background: rgba(0,0,0,0.02); color: #64748b; font-size: 0.85rem; border-bottom: 1px solid var(--border); }
+        .history-table td { padding: 1rem; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+        .badge { padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+        .badge.cash { background: #dcfce7; color: #166534; }
+        .badge.digital { background: #dbeafe; color: #1e40af; }
+
+        /* Profile & ID Card Styles */
+        .profile-header { display: flex; align-items: center; gap: 30px; margin-bottom: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 2rem; }
+        .profile-pic { width: 120px; height: 120px; border-radius: 20px; object-fit: cover; border: 4px solid var(--pink); }
+        .profile-id-actions { display: flex; gap: 15px; margin-top: 2rem; }
+        .btn-action { padding: 12px 24px; border-radius: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 10px; border: none; transition: 0.3s; }
+        .btn-view { background: var(--blue); color: #fff; }
+        .btn-download { background: var(--pink); color: #fff; }
+
+        /* ID Card Modal (Signup Sync) */
+        #idModalOverlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85);
+            display: none; justify-content: center; align-items: center; z-index: 2000; backdrop-filter: blur(10px);
+        }
+        .id-card-render {
+            background: #ffffff; width: 340px; border-radius: 16px; overflow: hidden; 
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4); text-align: center; position: relative; border: 1px solid rgba(255,255,255,0.2);
+        }
+        .id-header {
+            background: linear-gradient(135deg, #1e293b, #1e3799); color: #ffffff; 
+            padding: 25px 15px 45px; text-transform: uppercase; font-size: 0.9rem; font-weight: 700; letter-spacing: 1.5px; position: relative;
+        }
+        .id-logo-container {
+            position: absolute; top: 100%; left: 50%; transform: translate(-50%, -50%);
+            width: 70px; height: 70px; background: #ffffff; border-radius: 50%; 
+            display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.1); border: 3px solid #ffffff; z-index: 2;
+        }
+        .id-logo { width: 45px; height: auto; }
+        .id-body { padding: 45px 20px 25px; background: #ffffff; position: relative; z-index: 1; }
+        .id-photo-styled {
+            width: 110px; height: 110px; object-fit: cover; border-radius: 12px; border: 2px solid #edeff2;
+            margin: 0 auto 15px; display: block; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .id-name-styled { font-size: 1.4rem; color: #1e293b; font-weight: 700; margin-bottom: 4px; }
+        .id-role-styled { color: var(--pink); font-weight: 600; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px; }
+        .id-num-styled {
+            background: #f8f9fa; color: #1e293b; border: 1px dashed #dcdde1; padding: 6px 15px;
+            border-radius: 8px; display: inline-block; font-weight: 600; font-size: 1.1rem; letter-spacing: 2px; margin-bottom: 15px;
+        }
+
+        /* Settings Styles */
+        .setting-group { margin-bottom: 2rem; }
+        .setting-label { display: block; font-weight: 700; margin-bottom: 12px; font-size: 1.1rem; }
+        .setting-opts { display: flex; gap: 10px; flex-wrap: wrap; }
+        .opt-btn {
+            background: var(--card-bg); border: 2px solid var(--border); color: var(--text);
+            padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; flex: 1; min-width: 120px;
+        }
+        .opt-btn.active { border-color: var(--pink); background: rgba(255, 46, 99, 0.05); color: var(--pink); }
+
+        .work-tag-small {
+            background: rgba(255, 46, 99, 0.1);
+            color: var(--pink);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: 1px solid rgba(255, 46, 99, 0.2);
+            transition: all 0.2s;
+        }
+        .work-tag-small:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(255, 46, 99, 0.15);
+        }
+
+        /* Slide-up Alert System (Missions) */
+        #matchAlert {
+            position: fixed; bottom: -100%; left: 0; right: 0; background: var(--card-bg);
+            box-shadow: 0 -20px 60px rgba(0,0,0,0.2); border-radius: 30px 30px 0 0; padding: 2.5rem;
+            transition: bottom 0.6s cubic-bezier(0.23, 1, 0.32, 1); z-index: 1000;
+        }
+        #matchAlert.visible { bottom: 0; }
+        
+        /* Mission Explorer Styles */
+        .mission-explorer { margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1.5rem; text-align: left; }
+        #availableMissionsList { max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+        .mission-item { background: rgba(0,0,0,0.03); border-radius: 12px; padding: 15px; display: flex; align-items: center; justify-content: space-between; border: 1px solid transparent; transition: 0.3s; }
+        .mission-item.match { background: rgba(34, 197, 94, 0.08); border-color: rgba(34, 197, 94, 0.3); }
+        .mission-info strong { display: block; font-size: 1rem; color: var(--text); }
+        .mission-info p { margin: 4px 0; font-size: 0.85rem; color: #64748b; }
+        .mission-info small { color: var(--pink); font-weight: 700; font-size: 0.75rem; }
+        .mission-item button { background: var(--pink); color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.3s; }
+        .mission-item button:hover { transform: scale(1.05); }
+
+        /* Logout Restriction Overlay */
+        #logoutOverlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 3000; align-items: center; justify-content: center; }
+    </style>
+</head>
+<body data-theme="light">
+
+    <nav class="navbar">
+        <div class="nav-left">
+            <img src="assets/logo.png" alt="UGES" class="nav-logo">
+            <span class="nav-title">UGES</span>
+        </div>
+        <div class="nav-right">
+            <button class="nav-btn" onclick="showSection('duty')"><i class="fas fa-hammer"></i> <span data-lang="nav_duty">Duty</span></button>
+            <button class="nav-btn" onclick="showSection('history')"><i class="fas fa-history"></i> <span data-lang="nav_history">History</span></button>
+            <button class="nav-btn" onclick="showSection('settings')"><i class="fas fa-cog"></i> <span data-lang="nav_settings">Settings</span></button>
+            <button class="nav-btn" onclick="showSection('profile')"><i class="fas fa-user-circle"></i> <span data-lang="nav_profile">Profile</span></button>
+            <button class="nav-btn" style="color:red" onclick="handleLogout()"><i class="fas fa-power-off"></i> <span data-lang="nav_logout">Logout</span></button>
+        </div>
+        <div class="menu-toggle" onclick="toggleMobileMenu()"><i class="fas fa-bars"></i></div>
+    </nav>
+
+    <div class="mobile-menu" id="mobileMenu">
+        <button class="nav-btn" onclick="showSection('duty')"><i class="fas fa-hammer"></i> <span data-lang="nav_duty">Duty</span></button>
+        <button class="nav-btn" onclick="showSection('history')"><i class="fas fa-history"></i> <span data-lang="nav_history">History</span></button>
+        <button class="nav-btn" onclick="showSection('settings')"><i class="fas fa-cog"></i> <span data-lang="nav_settings">Settings</span></button>
+        <button class="nav-btn" onclick="showSection('profile')"><i class="fas fa-user-circle"></i> <span data-lang="nav_profile">Profile</span></button>
+        <button class="nav-btn" style="color:red" onclick="handleLogout()"><i class="fas fa-power-off"></i> <span data-lang="nav_logout">Logout</span></button>
+    </div>
+
+    <div class="container">
+        <!-- Duty Section -->
+        <section id="duty-section" class="dashboard-section active">
+    <!-- Global Notification Sound -->
+    <audio id="notificationSound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
+
+    <!-- Mission Match Alert Popup -->
+    <div id="matchAlert" class="match-popup-overlay">
+        <div class="match-popup-card">
+            <div class="match-popup-header">
+                <i class="fas fa-satellite-dish fa-spin"></i>
+                <span>NEW MISSION DETECTED</span>
+            </div>
+            <div class="match-popup-body">
+                <h3 id="m_name">Customer Name</h3>
+                <p id="m_loc"><i class="fas fa-map-marker-alt"></i> Location</p>
+                <div id="m_services" style="margin: 10px 0; display:flex; gap:5px; flex-wrap:wrap; justify-content:center;"></div>
+                
+                <div class="match-amount-box">
+                    <span style="font-size: 0.9rem; color: #64748b;">Negotiated Amount:</span>
+                    <h2 id="m_amount" style="color:var(--pink); font-size: 2rem; margin: 5px 0;">₹0</h2>
+                    <p style="font-size: 0.8rem; background: rgba(34,197,94,0.1); color:#16a34a; padding:8px; border-radius:8px; font-weight:600;">
+                        90% (₹<span id="m_yours">0</span>) goes to you and 10% will charge by the UGES platform.
+                    </p>
+                </div>
+            </div>
+            <div class="match-popup-footer">
+                <button class="btn-activate active" style="width:100%; padding:15px; font-size:1rem;" onclick="acceptMission()">ACCEPT MISSION</button>
+                <button class="nav-btn" style="width:100%; margin-top:10px; justify-content:center;" onclick="hideMatch()">Ignore</button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .match-popup-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.9); z-index: 10000; display: none; align-items: center; justify-content: center; backdrop-filter: blur(8px); }
+        .match-popup-overlay.visible { display: flex; animation: popupScale 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .match-popup-card { background: var(--card-bg); width: 90%; max-width: 400px; border-radius: 30px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); text-align: center; border: 1px solid var(--border); }
+        .match-popup-header { background: var(--pink); color: #fff; padding: 15px; font-weight: 800; font-size: 0.85rem; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .match-popup-body { padding: 30px 20px; color: var(--text); }
+        .match-popup-body h3 { font-size: 1.5rem; margin-bottom: 5px; color: var(--text); }
+        .match-popup-body p { color: #64748b; font-size: 0.9rem; }
+        .match-amount-box { margin-top: 20px; border-top: 1px dashed var(--border); padding-top: 20px; }
+        .match-popup-footer { padding: 0 20px 20px; }
+        @keyframes popupScale { from { opacity:0; transform: scale(0.8); } to { opacity:1; transform: scale(1); } }
+        
+        .match-badge-pink { background: var(--pink); color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; }
+    </style>
+                <p data-lang="duty_desc" style="color:#64748b; margin-bottom: 2rem;">Toggle your status to Active to receive job requests.</p>
+                <button class="btn-activate" id="activeToggle" onclick="toggleActivation()">
+                    <i class="fas fa-power-off"></i> <span id="toggleText" data-lang="btn_go_active">Go Active</span>
+                </button>
+                <div id="scanningMsg" style="margin-top:2rem; color: var(--active-green); font-weight:600; display:none">
+                    <i class="fas fa-circle-notch fa-spin"></i> <span data-lang="scanning">Scanning for missions...</span>
+                </div>
+
+                <div class="mission-explorer">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h3 style="font-size: 1.1rem; margin: 0;"><i class="fas fa-satellite"></i> Real-Time Missions</h3>
+                        <span id="orderPulse" style="font-size: 0.75rem; background: #e2e8f0; padding: 4px 10px; border-radius: 12px; font-weight: 700;">LIVE CONNECTED</span>
+                    </div>
+                    <div id="availableMissionsList">
+                        <div style="text-align: center; color: #94a3b8; padding: 2rem;">No pending missions in your area. Waiting for bookings...</div>
+                    </div>
+                </div>
+
+                <div class="skill-verify-panel" style="margin-top: 1.5rem; text-align: left; padding: 15px; background: rgba(0,0,0,0.02); border-radius: 12px; border: 1px dashed var(--border);">
+                    <h4 style="font-size: 0.9rem; margin-bottom: 8px;"><i class="fas fa-check-circle" style="color: var(--active-green)"></i> Your Active Skills (Verified)</h4>
+                    <div id="activeSkillsList" style="display: flex; flex-wrap: wrap; gap: 6px;">
+                        <span style="color: #94a3b8; font-size: 0.8rem;">Loading qualifications...</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- History Section -->
+        <section id="history-section" class="dashboard-section">
+            <div class="card">
+                <h2 data-lang="history_title"><i class="fas fa-history" style="color:var(--pink)"></i> Order History</h2>
+                <div class="history-controls">
+                    <span data-lang="filter_by_date">Filter by Date:</span>
+                    <input type="date" id="historyDateFilter" class="opt-btn" style="max-width:200px" onchange="filterHistory()">
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th data-lang="th_order_id">ORDER ID</th>
+                                <th data-lang="th_services">SERVICES</th>
+                                <th data-lang="th_method">METHOD</th>
+                                <th data-lang="th_amount">AMOUNT</th>
+                                <th data-lang="th_date">DATE & TIME</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <!-- Rows injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Settings Section -->
+        <section id="settings-section" class="dashboard-section">
+            <div class="card">
+                <h2 data-lang="settings_title"><i class="fas fa-cog" style="color:var(--pink)"></i> App Settings</h2>
+                
+                <div class="setting-group">
+                    <span class="setting-label" data-lang="setting_theme">Personalize Theme</span>
+                    <div class="setting-opts">
+                        <button class="opt-btn" id="theme-white" onclick="setTheme('white')">White</button>
+                        <button class="opt-btn" id="theme-dark" onclick="setTheme('dark')">Dark</button>
+                        <button class="opt-btn" id="theme-default" onclick="setTheme('default')">Default</button>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <span class="setting-label" data-lang="setting_lang">Choose Language</span>
+                    <div class="setting-opts">
+                        <button class="opt-btn" id="lang-en" onclick="setLang('en')">English</button>
+                        <button class="opt-btn" id="lang-te" onclick="setLang('te')">తెలుగు (Telugu)</button>
+                        <button class="opt-btn" id="lang-hi" onclick="setLang('hi')">हिन्दी (Hindi)</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Profile Section -->
+        <section id="profile-section" class="dashboard-section">
+            <div class="card">
+                <div class="profile-header">
+                    <img id="p_photo" src="https://via.placeholder.com/150" alt="Engineer" class="profile-pic">
+                    <div>
+                        <h2 id="p_name" style="margin:0; font-size:2rem;">-</h2>
+                        <p id="p_role" style="color:var(--pink); font-weight:700; text-transform:uppercase; font-size:0.9rem;">Authorized UGES Engineer</p>
+                        <p id="p_id_num" style="color:#64748b;"></p>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div>
+                        <p><strong>Email:</strong> <span id="p_email">-</span></p>
+                        <p><strong>Phone:</strong> <span id="p_phone">-</span></p>
+                    </div>
+                    <div>
+                        <p><strong>Experience:</strong> <span id="p_exp">-</span> Years</p>
+                        <p><strong>Category:</strong> <span id="p_domain">-</span></p>
+                    </div>
+                </div>
+                <div class="profile-id-actions">
+                    <button class="btn-action btn-view" onclick="openIdCard()">
+                        <i class="fas fa-id-card"></i> <span data-lang="btn_view_id">View ID Card</span>
+                    </button>
+                    <button class="btn-action btn-download" onclick="downloadIdCard()">
+                        <i class="fas fa-file-pdf"></i> <span data-lang="btn_download_id">Download ID Card</span>
+                    </button>
+                </div>
+
+                <div style="margin-top: 1.5rem; border-top: 1px solid var(--border); padding-top: 1.5rem;">
+                    <h3 style="margin-bottom: 12px; font-size: 1.1rem; color: var(--pink); display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-tools"></i> Verified Specialties
+                    </h3>
+                    <div id="p_works" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <!-- Service names injected here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+        <div id="db-status-bar" style="background:#ef4444; color:#fff; padding:10px; font-size:0.8rem; text-align:center; border-radius:10px; display:none; margin-top:1rem">
+            <b>Database Connection Refused:</b> Check your URL and Rules in Firebase Console.
+            <div id="db-error-msg" style="margin-top:5px; opacity:0.8"></div>
+        </div>
+    </div>
+
+    <!-- ID Card Modal (Signup Sync) -->
+    <div id="idModalOverlay" onclick="closeIdCard()">
+        <div class="id-card-render" id="idCardPDF" onclick="event.stopPropagation()">
+            <div class="id-header">
+                Ujwal Global Engineering Services
+                <div class="id-logo-container">
+                    <img src="assets/logo.png" class="id-logo" alt="Logo">
+                </div>
+            </div>
+            <div class="id-body">
+                <img id="id_photo" src="" class="id-photo-styled" alt="Profile">
+                <h2 id="id_name" class="id-name-styled">-</h2>
+                <div id="id_role" class="id-role-styled">Authorized UGES Partner</div>
+                <div id="id_display_num" class="id-num-styled">ID: 000000</div>
+                <p style="font-size: 0.8rem; color:#a4b0be; margin-top: 10px;">Official UGES Authorized Partner</p>
+                <div style="margin-top: 20px; opacity: 0.5;">
+                    <img src="assets/logo.png" style="height: 25px;">
+                </div>
+            </div>
+        </div>
+        <script src="js/i18n.js"></script>
+        <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, collection, query, where, onSnapshot, updateDoc, getDocs } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+        // CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyBz_Sw2rxsJHE82wwyMinmsLxaLsf8_eik",
+            authDomain: "uges-bc814.firebaseapp.com",
+            projectId: "uges-bc814",
+            storageBucket: "uges-bc814.firebasestorage.app",
+            messagingSenderId: "257287676579",
+            appId: "1:257287676579:web:99647b04bcaacd49a81516"
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // STATE
+        let isActive = false;
+        let engineerId = localStorage.getItem('uges_engineer_id') || 'ENG-TEMP';
+        let engineerData = null;
+        let completeOrders = [];
+        let currentMission = null;
+        let unsubscribeOrders = null;
+        let engineerPos = null;
+        let watchId = null;
+
+        // UI HELPERS
+        window.showSection = (name) => {
+            document.querySelectorAll('.dashboard-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(name + '-section').classList.add('active');
+            if(window.innerWidth < 768) toggleMobileMenu();
+        };
+
+        window.toggleMobileMenu = () => document.getElementById('mobileMenu').classList.toggle('active');
+
+        // THEME LOGIC
+        window.setTheme = (mode) => {
+            let actualTheme = mode;
+            if(mode === 'default') {
+                actualTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.body.setAttribute('data-theme', actualTheme);
+            localStorage.setItem('uges_theme', mode);
+            updateThemeBtns(mode);
+        };
+        function updateThemeBtns(mode) {
+            document.querySelectorAll('.setting-group:first-of-type .opt-btn').forEach(b => b.classList.remove('active'));
+            const btn = document.getElementById('theme-' + mode);
+            if(btn) btn.classList.add('active');
+        }
+
+        // LANG LOGIC
+        window.setLang = (code) => {
+            localStorage.setItem('uges_lang', code);
+            applyLang(code);
+        };
+        function applyLang(code) {
+            if (window.applyGlobalLang) window.applyGlobalLang();
+            document.querySelectorAll('.setting-group:last-of-type .opt-btn').forEach(b => b.classList.remove('active'));
+            const btn = document.getElementById('lang-' + code);
+            if(btn) btn.classList.add('active');
+        }
+
+        // ACTIVATION
+        window.toggleActivation = () => {
+            if(!engineerData) {
+                alert("Please wait for your profile to load...");
+                return;
+            }
+            isActive = !isActive;
+            const btn = document.getElementById('activeToggle');
+            const txt = document.getElementById('toggleText');
+            const scan = document.getElementById('scanningMsg');
+            const lang = localStorage.getItem('uges_lang') || 'en';
+            const dict = window.uges_translations[lang] || window.uges_translations.en;
+
+            if(isActive) {
+                btn.classList.add('active');
+                txt.innerText = dict.btn_active || "Active";
+                scan.style.display = 'block';
+                startMissionListener();
+                startLocationWatch();
+            } else {
+                btn.classList.remove('active');
+                txt.innerText = dict.btn_go_active || "Go Active";
+                scan.style.display = 'none';
+                stopMissionListener();
+                stopLocationWatch();
+                hideMatch();
+                document.getElementById('availableMissionsList').innerHTML = '';
+            }
+        };
+
+        function startLocationWatch() {
+            if ("geolocation" in navigator) {
+                watchId = navigator.geolocation.watchPosition((pos) => {
+                    engineerPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                    console.log("ENGINEER: Updated Location", engineerPos);
+                }, (err) => console.error("Location Watch Error:", err), { enableHighAccuracy: true });
+            }
+        }
+
+        function stopLocationWatch() {
+            if (watchId) {
+                navigator.geolocation.clearWatch(watchId);
+                watchId = null;
+            }
+        }
+
+        function startMissionListener() {
+            if (unsubscribeOrders) unsubscribeOrders();
+            console.log("ENGINEER: Starting Firestore Mission Listener...");
+            const q = query(collection(db, "orders"), where("status", "==", "pending"));
+            unsubscribeOrders = onSnapshot(q, (snapshot) => {
+                if(!isActive) return;
+                
+                const expertSkills = (engineerData.services || []).map(s => String(s).trim().toLowerCase());
+                const engineerDistrict = (engineerData.location?.district || "").trim().toLowerCase();
+
+                snapshot.docChanges().forEach((change) => {
+                    if (change.type === "added" || change.type === "modified") {
+                        const order = change.doc.data();
+                        const id = change.doc.id;
+                        
+                        const orderCodes = (order.service_codes || []).map(c => String(c).trim().toLowerCase());
+                        const hasSkill = orderCodes.some(c => expertSkills.includes(c));
+                        const orderDistrict = (order.district || order.village || "").trim().toLowerCase();
+                        
+                        const isLocalOrder = (order.district === 'local' || (order.village || "").toLowerCase().includes("local"));
+                        let isNearby = !engineerDistrict || !orderDistrict || (engineerDistrict === orderDistrict) || isLocalOrder;
+                        let distance = null;
+
+                        if (engineerPos && order.customer_lat && order.customer_lng) {
+                            distance = calculateDistance(engineerPos.lat, engineerPos.lng, order.customer_lat, order.customer_lng);
+                            console.log(`ENGINEER: Distance to ${id}: ${distance.toFixed(2)} km`);
+                            // Strict requirement only if NO district match and it's NOT a local test
+                            if (!isNearby) {
+                                isNearby = distance <= 15;
+                            }
+                        }
+
+                        // Update the Mission Sidebar/List (Optional UI improvement)
+                        updateMissionList(id, order, hasSkill, isNearby, distance);
+
+                        if (hasSkill && isNearby) {
+                            console.log("ENGINEER: PRECISE MATCH FOUND!", id);
+                            showMatch(id, order);
+                        }
+                    }
+                });
+            });
+        }
+
+        function updateMissionList(id, order, hasSkill, isNearby, distance) {
+            const list = document.getElementById('availableMissionsList');
+            if (!list) return;
+
+            // Clear empty message / static content
+            if (list.querySelector('.no-missions-msg')) {
+                list.innerHTML = '';
+            }
+            if (list.innerText.includes("Waiting for bookings")) {
+                list.innerHTML = '';
+            }
+
+            let existing = document.getElementById(`mission-${id}`);
+            if (order.status !== 'pending') {
+                if (existing) existing.remove();
+                if (list.innerHTML.trim() === '') {
+                    list.innerHTML = '<div style="text-align: center; color: #94a3b8; padding: 2rem;">No pending missions. Waiting...</div>';
+                }
+                return;
+            }
+
+            const distText = distance !== null ? `${distance.toFixed(1)} km` : (order.village || "Unknown Loc");
+            const html = `
+                <div class="mission-info">
+                    <strong>${(order.services || []).join(', ')}</strong>
+                    <p><i class="fas fa-map-marker-alt"></i> ${distText} | <i class="fas fa-user-clock"></i> Just Received</p>
+                    <small>${hasSkill ? '✅ Matches Your Profile' : '❌ Specialty Mismatch'} | ${isNearby ? '✅ Within Reach' : '❌ Too Far'}</small>
+                </div>
+                ${hasSkill && isNearby ? `<button onclick="acceptSpecificMission('${id}')">Accept</button>` : `<span style="font-size: 0.8rem; color: #94a3b8; font-weight: 600;">#${id.substring(0,4).toUpperCase()}</span>`}
+            `;
+
+            if (existing) {
+                existing.innerHTML = html;
+            } else {
+                const div = document.createElement('div');
+                div.id = `mission-${id}`;
+                div.className = `mission-item ${hasSkill && isNearby ? 'match' : ''}`;
+                div.innerHTML = html;
+                list.insertBefore(div, list.firstChild);
+            }
+        }
+
+        window.acceptSpecificMission = (id) => {
+            // Force select this mission and accept
+            const q = query(collection(db, "orders"));
+            getDoc(doc(db, "orders", id)).then(snap => {
+                if (snap.exists()) {
+                    currentMission = { id: snap.id, ...snap.data() };
+                    acceptMission();
+                }
+            });
+        };
+
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+                      Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+
+        function stopMissionListener() {
+            if (unsubscribeOrders) {
+                unsubscribeOrders();
+                unsubscribeOrders = null;
+            }
+        }
+
+        function showMatch(id, order) {
+            currentMission = { id, ...order };
+            
+            // Notification Sound - play only once per match
+            const sound = document.getElementById('notificationSound');
+            if(sound) {
+                sound.currentTime = 0;
+                sound.play().catch(e => console.log("Sound play failed", e));
+            }
+
+            // Prioritize Negotiated Amount as requested
+            const amount = parseFloat(order.negotiated_amount || order.total_amount || order.quotation || 0);
+            const yours = (amount * 0.9).toFixed(2);
+
+            document.getElementById('m_name').innerText = order.customer_name || "New Service Request";
+            document.getElementById('m_loc').innerText = order.village || order.location_name || "Nearby Location";
+            document.getElementById('m_amount').innerText = `₹${amount}`;
+            document.getElementById('m_yours').innerText = yours;
+            
+            const sDiv = document.getElementById('m_services');
+            sDiv.innerHTML = (order.services || []).map(s => `<span class="match-badge-pink">${s}</span>`).join('');
+            
+            // Find the popup overlay
+            const alertBox = document.querySelector('.match-popup-overlay');
+            if(alertBox) alertBox.classList.add('visible');
+        }
+
+        window.hideMatch = () => {
+            const alertBox = document.querySelector('.match-popup-overlay');
+            if(alertBox) alertBox.classList.remove('visible');
+        };
+
+        // Financial Compliance: Day-wise Payment Lock
+        async function checkFinancialCompliance() {
+            try {
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                const dateStr = yesterday.toISOString().split('T')[0];
+
+                const { getDocs, query, collection, where, onSnapshot } = await import("https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js");
+                
+                const q = query(collection(db, "accountant_dashboard"), where("engineer_id", "==", engineerId));
+                const snap = await getDocs(q);
+                
+                let dayTotal = 0;
+                snap.forEach(docSnap => {
+                    const data = docSnap.data();
+                    if(data.timestamp && data.timestamp.startsWith(dateStr)) dayTotal += parseFloat(data.amount || 0);
+                });
+
+                if (dayTotal > 0) {
+                    const due = (dayTotal * 0.10).toFixed(2);
+                    const pq = query(collection(db, "maintenance_charges"), 
+                        where("engineer_id", "==", engineerId), 
+                        where("date", "==", dateStr)
+                    );
+                    
+                    onSnapshot(pq, (pSnap) => {
+                        const isPaid = pSnap.docs.some(d => d.data().status === 'completed');
+                        if (isPaid) {
+                            const lock = document.getElementById('complianceLock');
+                            if (lock) lock.remove();
+                        } else if (pSnap.empty || pSnap.docs.every(d => d.data().status !== 'completed')) {
+                            if (!document.getElementById('complianceLock')) {
+                                showLockOverlay(dateStr, dayTotal.toFixed(2), due);
+                            }
+                        }
+                    });
+                }
+            } catch (err) {
+                console.error("Compliance Check Error:", err);
+            }
+        }
+
+        function showLockOverlay(date, total, due) {
+            const overlay = document.createElement('div');
+            overlay.id = "complianceLock";
+            overlay.style = "position:fixed; inset:0; background:rgba(15, 23, 42, 0.98); z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px; color:#fff; text-align:center; backdrop-filter:blur(10px);";
+            overlay.innerHTML = `
+                <div style="max-width:450px; background:#fff; color:#1e293b; padding:40px; border-radius:30px; box-shadow:0 20px 60px rgba(0,0,0,0.5);">
+                    <img src="assets/logo.png" width="80" style="margin-bottom:20px;">
+                    <h2 style="color:var(--pink); font-size:1.8rem; margin-bottom:10px;">Maintenance Charge Required</h2>
+                    <p style="color:#64748b; margin-bottom:20px;">Platform usage fee for <b>${date}</b> is pending.</p>
+                    
+                    <div style="background:#f1f5f9; padding:20px; border-radius:15px; margin-bottom:25px;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                            <span>Yesterday's Total:</span>
+                            <span style="font-weight:700">₹${total}</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; color:var(--pink); font-weight:800; font-size:1.2rem; border-top:1px solid #e2e8f0; padding-top:10px;">
+                            <span>10% UGES Charge:</span>
+                            <span>₹${due}</span>
+                        </div>
+                    </div>
+
+                    <p style="font-size:0.9rem; color:#475569; margin-bottom:20px;">Pay to <b>9346686110</b> via GPay/PhonePe and send screenshot to UGES Admin.</p>
+                    
+                    <button class="btn-download" style="width:100%; padding:15px; border-radius:12px; font-weight:700;" onclick="contactAdminForMaintenance('${date}', '${due}')">
+                        <i class="fab fa-whatsapp"></i> PAY & NOTIFY ADMIN
+                    </button>
+                    <p style="font-size:0.75rem; color:#94a3b8; margin-top:15px;">Dashboard access will be restored after admin verifies your payment.</p>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+        }
+
+        window.contactAdminForMaintenance = async (date, due) => {
+            try {
+                const { collection, addDoc, getDocs, query, where } = await import("https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js");
+                
+                // 1. Create a tracking ID for this maintenance request
+                const q = query(collection(db, "maintenance_charges"), 
+                    where("engineer_id", "==", engineerId), 
+                    where("date", "==", date)
+                );
+                const existing = await getDocs(q);
+                let requestId = "";
+                
+                if (existing.empty) {
+                    const docRef = await addDoc(collection(db, "maintenance_charges"), {
+                        engineer_id: engineerId,
+                        engineer_name: engineerData.name,
+                        date: date,
+                        amount: due,
+                        status: 'pending',
+                        timestamp: new Date().toISOString()
+                    });
+                    requestId = docRef.id;
+                } else {
+                    requestId = existing.docs[0].id;
+                }
+
+                // 2. Generate WhatsApp Link with Admin Verification URL
+                const verifyUrl = `${window.location.origin}/admin-verify.html?type=maintenance&id=${requestId}`;
+                const waMsg = `Maintenance Payment Confirmation Required
+Engineer: ${engineerData.name} (ID: ${engineerId})
+Date: ${date}
+Amount to Pay: ₹${due}
+-----------------------------
+ADMIN ACTION REQUIRED: 
+Please verify the screenshot below and update status here: ${verifyUrl}
+-----------------------------
+Note: Please send your payment screenshot to confirm your payment with the admin.`;
+                
+                window.open(`https://wa.me/919346686110?text=${encodeURIComponent(waMsg)}`, '_blank');
+            } catch (err) {
+                console.error("WhatsApp Link Generation Error:", err);
+                alert("Error connecting to admin. Please try again.");
+            }
+        };
+        window.acceptMission = async () => {
+            const orderRef = doc(db, "orders", currentMission.id);
+            await updateDoc(orderRef, {
+                status: 'on_the_way',
+                engineer_id: engineerId,
+                accepted_at: new Date().toISOString(),
+                engineer_start_lat: engineerPos ? engineerPos.lat : null,
+                engineer_start_lng: engineerPos ? engineerPos.lng : null
+            });
+            window.location.href = `track_customer.html?orderId=${currentMission.id}`;
+        };
+
+        // HISTORY FETCH (Firestore Version)
+        const historyQuery = query(collection(db, "accountant_dashboard"), where("engineer_id", "==", engineerId));
+        onSnapshot(historyQuery, (snap) => {
+            completeOrders = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            renderHistory(completeOrders);
+        });
+
+        async function renderHistory(data) {
+            const body = document.getElementById('historyTableBody');
+            body.innerHTML = '';
+            
+            // Check for pending maintenance to show at the top of history
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            const dateStr = yesterday.toISOString().split('T')[0];
+            
+            try {
+                const { getDocs, query, collection, where } = await import("https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js");
+                let dayTotal = 0;
+                data.forEach(log => {
+                    if(log.timestamp && log.timestamp.startsWith(dateStr)) dayTotal += parseFloat(log.amount || 0);
+                });
+
+                if (dayTotal > 0) {
+                    const due = (dayTotal * 0.10).toFixed(2);
+                    const pq = query(collection(db, "maintenance_charges"), 
+                        where("engineer_id", "==", engineerId), 
+                        where("date", "==", dateStr),
+                        where("status", "==", "completed")
+                    );
+                    const pSnap = await getDocs(pq);
+
+                    if (pSnap.empty) {
+                        const infoRow = document.createElement('tr');
+                        infoRow.innerHTML = `
+                            <td colspan="5" style="background: rgba(255,46,99,0.05); padding: 15px; border-radius: 10px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center;">
+                                    <div>
+                                        <b style="color:var(--pink)">Unpaid Maintenance (Yesterday): ₹${due}</b>
+                                        <p style="font-size:0.75rem; color:#64748b; margin:0">Platform fee for ${dateStr} is pending.</p>
+                                    </div>
+                                    <button class="btn-download" style="padding: 6px 15px; font-size: 0.8rem;" onclick="contactAdminForMaintenance('${dateStr}', '${due}')">PAY NOW</button>
+                                </div>
+                            </td>
+                        `;
+                        body.appendChild(infoRow);
+                    } else {
+                        const infoRow = document.createElement('tr');
+                        infoRow.innerHTML = `
+                            <td colspan="5" style="background: rgba(34,197,94,0.05); padding: 15px; border-radius: 10px;">
+                                <div style="display:flex; align-items:center; gap: 10px; color:#15803d;">
+                                    <i class="fas fa-check-circle"></i>
+                                    <b>Your payment status of 10% to UGES is up to date</b>
+                                </div>
+                            </td>
+                        `;
+                        body.appendChild(infoRow);
+                    }
+                }
+            } catch(e) { console.error(e); }
+
+            data.reverse().forEach(log => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><code>${log.orderId.substring(0,8)}</code></td>
+                    <td>${(log.services || []).join(', ')}</td>
+                    <td><span class="badge ${log.method === 'cash' ? 'cash' : 'digital'}">${log.method}</span></td>
+                    <td style="font-weight:800">₹${log.amount}</td>
+                    <td style="color:#64748b; font-size:0.85rem">${new Date(log.timestamp).toLocaleString()}</td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        window.filterHistory = () => {
+            const dateVal = document.getElementById('historyDateFilter').value;
+            if(!dateVal) { renderHistory(completeOrders); return; }
+            const filtered = completeOrders.filter(o => o.timestamp.startsWith(dateVal));
+            renderHistory(filtered);
+        };
+
+        // PROFILE & ID CARD
+        async function fetchProfile() {
+            try {
+                const snap = await getDoc(doc(db, "engineers", engineerId));
+                if(snap.exists()) {
+                    engineerData = snap.data();
+                    document.getElementById('p_name').innerText = engineerData.name;
+                    document.getElementById('p_email').innerText = engineerData.email;
+                    document.getElementById('p_phone').innerText = engineerData.phone;
+                    document.getElementById('p_exp').innerText = engineerData.experience || '0';
+                    document.getElementById('p_domain').innerText = (engineerData.domain || 'Pro').toUpperCase();
+                    document.getElementById('p_id_num').innerText = "System ID: " + engineerId;
+                    
+                    // Populate Skills/Works
+                    const worksContainer = document.getElementById('p_works');
+                    if (worksContainer) {
+                        let displayWorks = engineerData.works || [];
+                        
+                        // Backward Compatibility: If 'works' is empty but 'services' (codes) exists
+                        if (displayWorks.length === 0 && (engineerData.services || []).length > 0) {
+                            console.log("ENGINEER: Reconstructing work names from codes...");
+                            const allSubcodes = [];
+                            Object.values(window.servicesData || {}).forEach(domain => {
+                                (domain.categories || []).forEach(cat => {
+                                    (cat.subcategories || []).forEach(sub => {
+                                        if (engineerData.services.includes(sub.code)) {
+                                            allSubcodes.push(sub.name);
+                                        }
+                                    });
+                                });
+                            });
+                            displayWorks = allSubcodes;
+                        }
+
+                        // Populate Skills list for debugging
+                        const expertSkills = (engineerData.services || []).map(s => String(s).trim().toLowerCase());
+                        const skillTags = expertSkills.map(code => `<span style="background: rgba(255,46,99,0.1); color: var(--pink); border: 1px solid rgba(255,46,99,0.2); padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700;">${code}</span>`).join('');
+                        const skillList = document.getElementById('activeSkillsList');
+                        if(skillList) skillList.innerHTML = skillTags || '<span style="color: #ef4444; font-size: 0.8rem;">No Skills Set! Please update profile.</span>';
+
+                        if (displayWorks.length > 0) {
+                            worksContainer.innerHTML = displayWorks.map(w => `<span class="work-tag-small">${w}</span>`).join('');
+                        } else {
+                            worksContainer.innerHTML = `<span style="color:#94a3b8; font-size:0.9rem; font-style:italic">No specialties listed</span>`;
+                        }
+                    }
+                    if(engineerData.photo) {
+                        document.getElementById('p_photo').src = engineerData.photo;
+                        document.getElementById('id_photo').src = engineerData.photo;
+                    }
+                    document.getElementById('id_name').innerText = engineerData.name;
+                    document.getElementById('id_display_num').innerText = "ID: " + engineerId.substring(0,8).toUpperCase();
+
+                    // Check for unpaid daily charges
+                    checkFinancialCompliance();
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        window.openIdCard = () => document.getElementById('idModalOverlay').style.display = 'flex';
+        window.closeIdCard = () => document.getElementById('idModalOverlay').style.display = 'none';
+        window.downloadIdCard = () => {
+            const element = document.getElementById('idCardPDF');
+            const opt = { margin: 0.5, filename: `UGES_ID_${engineerId}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' } };
+            html2pdf().set(opt).from(element).save();
+        };
+
+        // LOGOUT
+        window.handleLogout = () => {
+            const lang = localStorage.getItem('uges_lang') || 'en';
+            const dict = window.uges_translations[lang] || window.uges_translations.en;
+            if(isActive) {
+                alert(dict.err_activation);
+                return;
+            }
+            localStorage.clear();
+            window.location.href = 'main-login.html';
+        };
+
+        // INIT
+        fetchProfile();
+        setTheme(localStorage.getItem('uges_theme') || 'white');
+        setLang(localStorage.getItem('uges_lang') || 'en');
+    </script>
+</body>
+</html>

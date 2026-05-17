@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Subscription Verification | UGES</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --pink: #FF2E63;
+            --blue: #0f172a;
+            --green: #22c55e;
+            --bg: #f8fafc;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .logo {
+            width: 80px;
+            margin-bottom: 1.5rem;
+        }
+
+        h2 { margin: 0 0 1.5rem; color: var(--blue); }
+
+        .input-group { text-align: left; margin-bottom: 1.5rem; }
+        .input-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #64748b; }
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-pink { background: var(--pink); color: white; }
+        .btn-green { background: var(--green); color: white; margin-top: 1rem; }
+
+        .partner-info {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: left;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .partner-info p { margin: 5px 0; }
+        .partner-info b { color: var(--blue); }
+
+        .status-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .opt-btn {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .opt-btn.active[data-val="completed"] {
+            border-color: var(--green);
+            background: #f0fdf4;
+            color: #166534;
+        }
+
+        .opt-btn.active[data-val="pending"] {
+            border-color: #f59e0b;
+            background: #fffbeb;
+            color: #92400e;
+        }
+
+        #verifyScreen, #mainScreen { display: none; }
+        #verifyScreen.active, #mainScreen.active { display: block; }
+    </style>
+</head>
+<body>
+
+    <div class="auth-card">
+        <img src="assets/logo.png" alt="UGES" class="logo">
+        
+        <!-- Auth Screen -->
+        <div id="verifyScreen" class="active">
+            <h2>Admin Verification</h2>
+            <div class="input-group">
+                <label for="adminPass">Enter Admin Password</label>
+                <input type="password" id="adminPass" placeholder="••••••••">
+            </div>
+            <button class="btn btn-pink" onclick="checkAuth()">Proceed</button>
+        </div>
+
+        <!-- Main Screen -->
+        <div id="mainScreen">
+            <h2>Payment Verification</h2>
+            
+            <div id="partnerDetails" class="partner-info">
+                <p>Loading partner details...</p>
+            </div>
+
+            <div class="status-options">
+                <div class="opt-btn" data-val="completed" onclick="setStatus('completed')">
+                    <i class="fas fa-check-circle"></i><br>Payment Completed
+                </div>
+                <div class="opt-btn" data-val="pending" onclick="setStatus('pending')">
+                    <i class="fas fa-clock"></i><br>Payment Pending
+                </div>
+            </div>
+
+            <button class="btn btn-green" id="submitBtn" onclick="updateStatus()">Submit Response</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBz_Sw2rxsJHE82wwyMinmsLxaLsf8_eik",
+            authDomain: "uges-bc814.firebaseapp.com",
+            projectId: "uges-bc814",
+            storageBucket: "uges-bc814.firebasestorage.app",
+            messagingSenderId: "257287676579",
+            appId: "1:257287676579:web:99647b04bcaacd49a81516"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        let selectedStatus = '';
+        let signupId = new URLSearchParams(window.location.search).get('sid');
+
+        window.checkAuth = () => {
+            const pass = document.getElementById('adminPass').value;
+            if (pass === 'uges@123') {
+                document.getElementById('verifyScreen').classList.remove('active');
+                document.getElementById('mainScreen').classList.add('active');
+                loadPartnerData();
+            } else {
+                alert("Incorrect password!");
+            }
+        };
+
+        async function loadPartnerData() {
+            if (!signupId) {
+                document.getElementById('partnerDetails').innerHTML = "<p style='color:red;'>Invalid Signup ID!</p>";
+                return;
+            }
+
+            const docSnap = await getDoc(doc(db, "pending_partner_payments", signupId));
+            if (docSnap.exists()) {
+                const data = docSnap.data();
+                document.getElementById('partnerDetails').innerHTML = `
+                    <p><b>Name:</b> ${data.name}</p>
+                    <p><b>Email:</b> ${data.email}</p>
+                    <p><b>Phone:</b> ${data.phone}</p>
+                    <p><b>Role:</b> ${data.role}</p>
+                    <p><b>Plan:</b> ₹${data.amount}</p>
+                    <p><b>Current Status:</b> <span style="text-transform: uppercase; font-weight: bold;">${data.status}</span></p>
+                `;
+                selectedStatus = data.status;
+                highlightStatus(selectedStatus);
+            } else {
+                document.getElementById('partnerDetails').innerHTML = "<p style='color:red;'>Data not found!</p>";
+            }
+        }
+
+        window.setStatus = (s) => {
+            selectedStatus = s;
+            highlightStatus(s);
+        };
+
+        function highlightStatus(s) {
+            document.querySelectorAll('.opt-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute('data-val') === s) btn.classList.add('active');
+            });
+        }
+
+        window.updateStatus = async () => {
+            if (!selectedStatus) return alert("Select a status first!");
+            if (!signupId) return;
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerText = "Updating...";
+
+            try {
+                await updateDoc(doc(db, "pending_partner_payments", signupId), {
+                    status: selectedStatus,
+                    verifiedAt: new Date().toISOString()
+                });
+                alert("Status updated successfully! The partner's Register button will reflect this change.");
+                window.close(); // Close if possible, or just stay
+            } catch (err) {
+                alert("Error updating status: " + err.message);
+                btn.disabled = false;
+                btn.innerText = "Submit Response";
+            }
+        };
+    </script>
+</body>
+</html>

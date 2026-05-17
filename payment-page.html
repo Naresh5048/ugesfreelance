@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Settlement | UGES</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { 
+            --blue: #1e293b; 
+            --green: #22c55e; 
+            --pink: #FF2E63; 
+            --border: rgba(0,0,0,0.05); 
+            --primary: #3b82f6; 
+        }
+        
+        body { 
+            font-family: 'Outfit', sans-serif; 
+            margin: 0; 
+            background: radial-gradient(circle at 10% 10%, rgba(255, 46, 99, 0.05) 0%, transparent 40%),
+                        radial-gradient(circle at 90% 90%, rgba(59, 130, 246, 0.05) 0%, transparent 40%),
+                        #f8fafc; 
+            padding: 2rem; 
+            min-height: 100vh;
+        }
+
+        .payment-card { 
+            background: rgba(255, 255, 255, 0.8); 
+            backdrop-filter: blur(20px); 
+            -webkit-backdrop-filter: blur(20px);
+            padding: 3rem; 
+            border-radius: 40px; 
+            box-shadow: 0 25px 80px rgba(0,0,0,0.06); 
+            max-width: 550px; 
+            margin: 2rem auto; 
+            text-align: center; 
+            border: 1px solid rgba(255,255,255,0.4);
+            animation: slideUp 0.8s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+
+        .total-display-box {
+            background: linear-gradient(135deg, var(--blue), #334155);
+            padding: 2.5rem;
+            border-radius: 30px;
+            color: #fff;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 15px 35px rgba(30, 41, 59, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .total-display-box::after {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(110deg, transparent 0%, rgba(255,255,255,0.05) 45%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.05) 55%, transparent 100%);
+            transform: translateX(-100%); animation: shimmer 3s infinite;
+        }
+        @keyframes shimmer { 100% { transform: translateX(100%); } }
+
+        .amount-display { font-size: 3.5rem; font-weight: 800; margin: 10px 0; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .amount-display span { letter-spacing: -2px; }
+
+        .breakdown {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 2.5rem;
+        }
+        .breakdown-item {
+            background: #fff; padding: 15px; border-radius: 18px; border: 1px solid var(--border);
+            text-align: left;
+        }
+        .breakdown-item small { color: #94a3b8; display: block; margin-bottom: 5px; font-weight: 600; text-transform: uppercase; font-size: 0.7rem; }
+        .breakdown-item b { font-size: 1.1rem; color: var(--blue); }
+
+        .quote-input-group {
+            background: #f1f5f9; padding: 25px; border-radius: 25px; margin-bottom: 2.5rem; text-align: left;
+        }
+        .quote-label { display: block; margin-bottom: 12px; font-weight: 700; color: #475569; font-size: 0.95rem; }
+        .input-wrapper { display: flex; gap: 10px; }
+        .amount-input-box { 
+            flex: 1; border: 2px solid #fff; border-radius: 15px; padding: 12px 20px; font-size: 1.2rem; outline: none; transition: 0.3s; 
+            font-family: inherit; font-weight: 700;
+        }
+        .btn-apply {
+            background: var(--blue); color: #fff; border: none; padding: 0 25px; border-radius: 15px; 
+            font-weight: 800; cursor: pointer; transition: 0.3s;
+        }
+        .btn-apply:hover { background: var(--pink); transform: scale(1.05); }
+
+        .method-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 2.5rem; }
+        @media (min-width: 480px) { .method-grid { grid-template-columns: repeat(3, 1fr); } }
+
+        .method-btn {
+            border: 2px solid #f1f5f9; padding: 1.2rem; border-radius: 20px; cursor: pointer; transition: 0.3s;
+            display: flex; flex-direction: column; align-items: center; gap: 8px; font-weight: 700; background: #fff;
+        }
+        .method-btn:hover { transform: translateY(-3px); border-color: var(--pink); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        .method-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+        .method-icon { width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; background: #f8fafc; border-radius: 12px; transition: 0.3s; font-size: 1.4rem; }
+        .method-btn.active .method-icon { background: rgba(255,255,255,0.1); color: #fff; }
+
+        .btn-pay { 
+            background: var(--pink); color: #fff; border: none; padding: 1.5rem; border-radius: 20px; 
+            font-weight: 800; width: 100%; cursor: pointer; font-size: 1.2rem; transition: 0.4s; 
+            box-shadow: 0 15px 35px rgba(255, 46, 99, 0.3); text-transform: uppercase; letter-spacing: 1px;
+        }
+        .btn-pay:hover { transform: scale(1.02); filter: brightness(1.1); }
+        .btn-pay:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        /* Scanner Modal */
+        #scannerModal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(15px); z-index: 9999; display: none;
+            align-items: center; justify-content: center;
+        }
+        .scanner-window {
+            background: #fff; border-radius: 35px; padding: 3rem; width: 90%; max-width: 450px; text-align: center;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .scanner-img { width: 100%; border-radius: 25px; margin-bottom: 2rem; border: 1px solid #eee; padding: 20px; }
+        .btn-completed { background: var(--green); color: #fff; border: none; padding: 1.2rem; border-radius: 18px; font-weight: 800; width: 100%; cursor: pointer; font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+
+    <div class="payment-card">
+        <h1 style="font-size: 1.2rem; color: #94a3b8; font-weight: 700; margin-bottom: 2rem; letter-spacing: 2px;">PAYMENT SETTLEMENT</h1>
+        
+        <div class="total-display-box">
+            <p style="margin:0; font-size: 0.9rem; font-weight: 700; opacity: 0.8; text-transform: uppercase;">Total Payable Amount</p>
+            <div class="amount-display">
+                <span style="font-size: 1.8rem; margin-top: 10px;">₹</span>
+                <span id="finalVal">--</span>
+            </div>
+        </div>
+
+        <div class="breakdown" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="breakdown-item">
+                <small>Analyzation Fee</small>
+                <b>₹ <span id="analyzationVal">0</span></b>
+                <p id="kmText" style="margin:5px 0 0; font-size: 0.65rem; color: #94a3b8;">(0 km @ ₹5/km)</p>
+            </div>
+            <div class="breakdown-item">
+                <small>Quotation Fee</small>
+                <b>₹ <span id="quoteValDisplay">0</span></b>
+            </div>
+            <div class="breakdown-item">
+                <small>GST (18%)</small>
+                <b>₹ <span id="gstValDisplay">0</span></b>
+            </div>
+        </div>
+
+        <div class="quote-input-group" style="display: none;">
+            <label class="quote-label">Additional Quotation Amount:</label>
+            <div class="input-wrapper">
+                <input type="number" id="manualAmount" class="amount-input-box" placeholder="₹ 0.00">
+                <button class="btn-apply" onclick="updateTotals()">Apply</button>
+            </div>
+        </div>
+
+        <p style="text-align: left; font-weight: 800; color: var(--blue); margin-bottom: 1.2rem; font-size: 1rem;">Payment Mode:</p>
+        <div class="method-grid">
+            <div class="method-btn active" id="btnCash" onclick="selectMethod('cash', event)">
+                <div class="method-icon"><i class="fas fa-money-bill-wave" style="color: #22c55e;"></i></div>
+                <span class="method-name">Cash</span>
+            </div>
+            <div class="method-btn" onclick="selectMethod('gpay', event)">
+                <div class="method-icon"><i class="fab fa-google-pay" style="color: #4285F4; font-size: 2rem;"></i></div>
+                <span class="method-name">GPay</span>
+            </div>
+            <div class="method-btn" onclick="selectMethod('phonepe', event)">
+                <div class="method-icon"><i class="fas fa-paper-plane" style="color: #6739B7;"></i></div>
+                <span class="method-name">PhonePe</span>
+            </div>
+            <div class="method-btn" onclick="selectMethod('paytm', event)">
+                <div class="method-icon"><i class="fas fa-wallet" style="color: #00b9f1;"></i></div>
+                <span class="method-name">Paytm</span>
+            </div>
+            <div class="method-btn" onclick="selectMethod('navi', event)">
+                <div class="method-icon"><i class="fas fa-university" style="color: #FF5722;"></i></div>
+                <span class="method-name">Navi</span>
+            </div>
+        </div>
+
+        <button class="btn-pay" id="payBtn" onclick="processPayment()">Confirm Payment</button>
+    </div>
+
+    <!-- Payment Confirmation Modal -->
+    <div id="scannerModal">
+        <div class="scanner-window">
+             <h3 id="scannerTitle">Payment Redirection</h3>
+             <div style="background: rgba(34, 197, 94, 0.05); border-radius: 25px; padding: 30px; margin-bottom: 2rem; border: 2px dashed var(--green);">
+                <i class="fas fa-mobile-alt" style="font-size: 4rem; color: var(--green); margin-bottom: 15px;"></i>
+                <p style="font-weight: 600; color: var(--blue);">We've redirected you to your payment app. Please complete the payment of ₹<span id="displayAmount">--</span> and come back here.</p>
+             </div>
+             <button class="btn-completed" onclick="finalizeMission()">I've Completed the Payment</button>
+             <button style="margin-top:15px; background:none; border:none; color:#64748b; font-weight:700; cursor:pointer;" onclick="document.getElementById('scannerModal').style.display='none'">Go Back</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, updateDoc, collection, addDoc } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBz_Sw2rxsJHE82wwyMinmsLxaLsf8_eik",
+            authDomain: "uges-bc814.firebaseapp.com",
+            projectId: "uges-bc814",
+            storageBucket: "uges-bc814.firebasestorage.app",
+            messagingSenderId: "257287676579",
+            appId: "1:257287676579:web:99647b04bcaacd49a81516"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const orderId = urlParams.get('orderId');
+
+        let currentMethod = 'cash';
+        let orderData = null;
+        let analyzationFee = 0;
+        let negotiatedAmount = 0;
+
+        async function init() {
+            if(!orderId) {
+                alert("Order ID missing!");
+                window.location.href = 'home.html';
+                return;
+            }
+            const snap = await getDoc(doc(db, "orders", orderId));
+            if (!snap.exists()) {
+                alert("Order not found!");
+                return;
+            }
+            orderData = snap.data();
+            
+            // 1. Calculate Distance-based Analyzation Fee (₹5/KM)
+            let distance = 0;
+            if (orderData.customer_lat && orderData.customer_lng && 
+                orderData.engineer_start_lat && orderData.engineer_start_lng) {
+                
+                distance = calculateDistance(
+                    orderData.customer_lat, orderData.customer_lng,
+                    orderData.engineer_start_lat, orderData.engineer_start_lng
+                );
+                
+                analyzationFee = Math.ceil(distance * 5); 
+            } else {
+                analyzationFee = 50; 
+            }
+
+            // 2. Fetch Negotiated Amount (from admin link entry)
+            negotiatedAmount = orderData.negotiated_amount || 0;
+
+            document.getElementById('analyzationVal').innerText = analyzationFee;
+            document.getElementById('kmText').innerText = `(${distance.toFixed(2)} km @ ₹5/km)`;
+            document.getElementById('quoteValDisplay').innerText = negotiatedAmount;
+            
+            // 3. Set Total based on Outcome
+            updateTotals();
+        }
+
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+                      Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+
+        window.updateTotals = () => {
+            let baseTotal = 0;
+            if (orderData.outcome === 'pending') {
+                baseTotal = analyzationFee;
+                document.getElementById('quoteValDisplay').innerText = "0 (Work Pending)";
+            } else {
+                baseTotal = analyzationFee + negotiatedAmount;
+            }
+            
+            const gst = baseTotal * 0.18;
+            const final = Math.ceil(baseTotal + gst);
+            
+            document.getElementById('gstValDisplay').innerText = Math.round(gst);
+            document.getElementById('finalVal').innerText = final;
+        };
+
+        window.selectMethod = (method, e) => {
+            currentMethod = method;
+            document.querySelectorAll('.method-btn').forEach(btn => btn.classList.remove('active'));
+            if (e) {
+                const btn = e.currentTarget.closest('.method-btn') || e.currentTarget;
+                if (btn) btn.classList.add('active');
+            } else if (method === 'cash') {
+                const btn = document.getElementById('btnCash');
+                if (btn) btn.classList.add('active');
+            }
+        };
+
+        window.processPayment = async () => {
+            const baseCharge = orderData.outcome === 'pending' ? analyzationFee : (analyzationFee + negotiatedAmount);
+            const gstAmount = baseCharge * 0.18;
+            const totalToPay = Math.ceil(baseCharge + gstAmount);
+            
+            if(totalToPay <= 0) { 
+                alert("Total amount must be greater than 0!"); 
+                return; 
+            }
+
+            const btn = document.getElementById('payBtn');
+            btn.disabled = true;
+            btn.innerText = "Processing...";
+
+            const paymentLog = {
+                orderId: orderId,
+                customer_name: orderData.customer_name || 'Guest',
+                customer_phone: orderData.customer_phone || orderData.phone || '',
+                services: orderData.services || [],
+                engineer_id: orderData.engineer_id || 'Unknown',
+                method: currentMethod,
+                amount: totalToPay,
+                negotiated_amount: negotiatedAmount,
+                analyzation_fee: analyzationFee,
+                timestamp: new Date().toISOString()
+            };
+
+            try {
+                await addDoc(collection(db, "accountant_dashboard"), paymentLog);
+                const orderRef = doc(db, "orders", orderId);
+                await updateDoc(orderRef, {
+                    calculated_charge: totalToPay,
+                    negotiated_amount: negotiatedAmount,
+                    analyzation_fee: analyzationFee,
+                    payment_method: currentMethod
+                });
+
+                if(currentMethod !== 'cash') {
+                    initiateUPIPayment(currentMethod, totalToPay);
+                } else {
+                    await window.finalizeMission();
+                }
+            } catch (error) {
+                console.error("PAYMENT: Error logging payment:", error);
+                alert("Failed to process payment. Check connection.");
+                btn.disabled = false;
+                btn.innerText = "Confirm Payment";
+            }
+        };
+
+        function initiateUPIPayment(method, total) {
+            const upiIds = {
+                phonepe: '7989141037-2@ibl',
+                navi: '7989141037@naviaxis',
+                paytm: '7989141037@ptyes',
+                gpay: 'ujwalborra2224@okaxis'
+            };
+
+            const upiId = upiIds[method] || '7989141037-2@ibl';
+            const formattedAmount = parseFloat(total).toFixed(2);
+            const upiUri = `upi://pay?pa=${upiId}&pn=UGES&am=${formattedAmount}&cu=INR&tn=${encodeURIComponent('Payment to UGES for Service ' + orderId)}`;
+
+            console.log("UPI Redirect:", upiUri);
+            document.getElementById('displayAmount').innerText = formattedAmount;
+
+            // Feedback alert
+            alert(`Opening ${method.toUpperCase()} for ₹${formattedAmount}. Proceed to pay.`);
+
+            try {
+                window.location.assign(upiUri);
+                document.getElementById('scannerModal').style.display = 'flex';
+            } catch (err) {
+                console.error("Deep link failed:", err);
+                alert("Could not open " + method.toUpperCase() + ". Please manually pay to: " + upiId);
+            }
+        }
+
+        window.finalizeMission = async () => {
+            try {
+                const orderRef = doc(db, "orders", orderId);
+                await updateDoc(orderRef, {
+                    status: 'archived',
+                    payment_completed: true,
+                    payment_method: currentMethod
+                });
+                
+                alert("Payment Completed Successfully!");
+                window.location.href = 'home.html';
+            } catch (error) {
+                console.error("PAYMENT: Error finalizing mission:", error);
+                alert("Error finalizing settlement.");
+            }
+        };
+
+        init();
+    </script>
+</body>
+</html>

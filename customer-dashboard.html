@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard | UGES</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --blue: #1e293b;
+            --pink: #FF2E63;
+            --green: #22c55e;
+            --border: #e2e8f0;
+            --bg: #f8fafc;
+            --text: #1e293b;
+            --card-bg: #ffffff;
+            --shadow: rgba(0,0,0,0.05);
+        }
+
+        [data-theme="dark"] {
+            --blue: #ffffff;
+            --pink: #FF2E63;
+            --green: #22c55e;
+            --border: #334155;
+            --bg: #0f172a;
+            --text: #f1f5f9;
+            --card-bg: #1e293b;
+            --shadow: rgba(0,0,0,0.4);
+        }
+
+        body, html {
+            height: 100%; margin: 0; font-family: 'Outfit', sans-serif;
+            background: var(--bg); color: var(--text); transition: all 0.3s ease;
+        }
+
+        /* Navbar Styles */
+        .navbar {
+            background: var(--card-bg); border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 10px var(--shadow);
+        }
+        .nav-left { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+        .nav-logo { height: 40px; }
+        .nav-title { font-size: 1.5rem; font-weight: 800; color: var(--pink); letter-spacing: 1px; }
+
+        .nav-right { display: flex; gap: 15px; }
+        .nav-btn {
+            background: none; border: none; color: var(--text); font-weight: 600; padding: 10px 15px;
+            cursor: pointer; border-radius: 8px; transition: 0.3s; display: flex; align-items: center; gap: 8px;
+        }
+        .nav-btn:hover { background: rgba(255, 46, 99, 0.1); color: var(--pink); }
+        .nav-btn.active { background: rgba(255, 46, 99, 0.1); color: var(--pink); }
+
+        /* Content Sections */
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; min-height: 80vh; }
+        .dashboard-section { display: none; animation: fadeIn 0.4s ease; }
+        .dashboard-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { background: var(--card-bg); border-radius: 20px; padding: 2.5rem; border: 1px solid var(--border); box-shadow: 0 10px 40px var(--shadow); margin-bottom: 2rem; }
+
+        /* Profile Section */
+        .profile-hdr { display: flex; align-items: center; gap: 25px; margin-bottom: 2.5rem; border-bottom: 1px solid var(--border); padding-bottom: 2rem; }
+        .profile-avatar { width: 100px; height: 100px; background: var(--pink); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: 700; }
+        .profile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; }
+        .info-group { margin-bottom: 15px; }
+        .info-label { font-size: 0.85rem; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .info-value { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+
+        /* History Section */
+        .history-controls { margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+        .date-input { padding: 10px 15px; border-radius: 8px; border: 1px solid var(--border); background: var(--card-bg); color: var(--text); font-family: inherit; font-weight: 600; outline: none; transition: 0.3s; }
+        .date-input:focus { border-color: var(--pink); }
+        
+        .table-responsive { overflow-x: auto; border-radius: 12px; }
+        .history-table { width: 100%; border-collapse: collapse; text-align: left; }
+        .history-table th { padding: 1.2rem; background: rgba(0,0,0,0.02); color: #64748b; font-size: 0.85rem; border-bottom: 1px solid var(--border); }
+        .history-table td { padding: 1.2rem; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+        
+        .badge { padding: 6px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; }
+        .badge-completed { background: rgba(34, 197, 94, 0.1); color: var(--green); }
+        .badge-pending { background: rgba(255, 179, 71, 0.1); color: #f59e0b; }
+        .badge-archived { background: rgba(34, 197, 94, 0.1); color: var(--green); }
+        .badge-cancelled { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+
+        .method-tag { display: flex; align-items: center; gap: 6px; font-weight: 600; color: #64748b; }
+        .method-tag i { color: var(--pink); font-size: 0.8rem; }
+
+        /* Mobile Adjustments */
+        .menu-toggle { display: none; font-size: 1.5rem; cursor: pointer; }
+        @media (max-width: 768px) {
+            .nav-right { display: none; }
+            .menu-toggle { display: block; }
+            .profile-hdr { flex-direction: column; text-align: center; }
+        }
+
+        .mobile-menu {
+            display: none; position: fixed; top: 75px; right: 1rem; background: var(--card-bg);
+            border: 1px solid var(--border); border-radius: 15px; padding: 1rem;
+            flex-direction: column; gap: 10px; z-index: 999; box-shadow: 0 10px 40px var(--shadow);
+        }
+        .mobile-menu.active { display: flex; }
+
+        /* Empty State */
+        .empty-history { text-align: center; padding: 4rem 2rem; color: #94a3b8; }
+        .empty-history i { font-size: 4rem; display: block; margin-bottom: 1rem; opacity: 0.3; }
+
+        /* Animations */
+        @keyframes slideIn { from { transform: translateX(-20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .staggered-entry { animation: slideIn 0.5s ease backwards; }
+
+        /* Abstract Glow Effects */
+        .glow-orb { position: fixed; top: -150px; right: -150px; width: 500px; height: 500px; background: rgba(255, 46, 99, 0.08); filter: blur(120px); pointer-events: none; z-index: -1; }
+        .glow-orb-2 { position: fixed; bottom: -150px; left: -150px; width: 500px; height: 500px; background: rgba(30, 41, 59, 0.05); filter: blur(120px); pointer-events: none; z-index: -1; }
+    </style>
+</head>
+<body data-theme="light">
+    <div class="glow-orb"></div>
+    <div class="glow-orb-2"></div>
+
+    <nav class="navbar">
+        <div class="nav-left" onclick="window.location.href='home.html'">
+            <img src="assets/logo.png" alt="UGES" class="nav-logo">
+            <span class="nav-title">UGES</span>
+        </div>
+        <div class="nav-right">
+            <button class="nav-btn" onclick="window.location.href='home.html'"><i class="fas fa-home"></i> Home</button>
+            <button class="nav-btn" onclick="window.location.href='home.html#services'"><i class="fas fa-th-large"></i> Services</button>
+            <button class="nav-btn" id="btn-history" onclick="showSection('history')"><i class="fas fa-history"></i> History</button>
+            <button class="nav-btn" id="btn-profile" onclick="showSection('profile')"><i class="fas fa-user-circle"></i> Profile</button>
+            <button class="nav-btn" style="color: #ef4444;" onclick="handleLogout()"><i class="fas fa-power-off"></i> Logout</button>
+        </div>
+        <div class="menu-toggle" onclick="toggleMobileMenu()"><i class="fas fa-bars"></i></div>
+    </nav>
+
+    <div class="mobile-menu" id="mobileMenu">
+        <button class="nav-btn" onclick="window.location.href='home.html'"><i class="fas fa-home"></i> Home</button>
+        <button class="nav-btn" onclick="window.location.href='home.html#services'"><i class="fas fa-th-large"></i> Services</button>
+        <button class="nav-btn" onclick="showSection('history')"><i class="fas fa-history"></i> History</button>
+        <button class="nav-btn" onclick="showSection('profile')"><i class="fas fa-user-circle"></i> Profile</button>
+        <button class="nav-btn" style="color: #ef4444;" onclick="handleLogout()"><i class="fas fa-power-off"></i> Logout</button>
+    </div>
+
+    <div class="container">
+        <!-- Profile Section -->
+        <section id="profile-section" class="dashboard-section active">
+            <div class="card">
+                <div class="profile-hdr">
+                    <div class="profile-avatar" id="avatarIcon">U</div>
+                    <div>
+                        <h1 id="pName" style="margin: 0; font-size: 2.2rem;">Guest User</h1>
+                        <p style="color: var(--pink); font-weight: 700; margin: 5px 0;">UGES Valued Customer</p>
+                    </div>
+                </div>
+
+                <div class="profile-grid">
+                    <div class="info-group">
+                        <div class="info-label">Full Name</div>
+                        <div class="info-value" id="dispName">-</div>
+                    </div>
+                    <div class="info-group">
+                        <div class="info-label">Email Address</div>
+                        <div class="info-value" id="dispEmail">-</div>
+                    </div>
+                    <div class="info-group">
+                        <div class="info-label">Phone Number</div>
+                        <div class="info-value" id="dispPhone">-</div>
+                    </div>
+                    <div class="info-group">
+                        <div class="info-label">WhatsApp</div>
+                        <div class="info-value" id="dispWhatsapp">-</div>
+                    </div>
+                    <div class="info-group">
+                        <div class="info-label">Member Since</div>
+                        <div class="info-value" id="dispDate">-</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- History Section -->
+        <section id="history-section" class="dashboard-section">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 15px;">
+                    <h2 style="margin: 0;"><i class="fas fa-clipboard-list" style="color: var(--pink);"></i> Booking History</h2>
+                    <div class="history-controls">
+                        <span style="font-weight: 600; font-size: 0.9rem;">Filter by Date:</span>
+                        <input type="date" id="historyDateFilter" class="date-input" onchange="filterHistory()">
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="history-table" id="historyTable">
+                        <thead>
+                            <tr>
+                                <th>ORDER ID</th>
+                                <th>SERVICES</th>
+                                <th>DATE</th>
+                                <th>PAYMENT</th>
+                                <th>AMOUNT</th>
+                                <th>STATUS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <!-- Injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="noData" class="empty-history" style="display: none;">
+                    <i class="fas fa-folder-open"></i>
+                    <h3>No Bookings Found</h3>
+                    <p>You haven't booked any services yet. Start your first journey with UGES today!</p>
+                    <button class="nav-btn" style="background: var(--pink); color: #fff; margin: 1rem auto; padding: 12px 30px;" onclick="window.location.href='home.html'">Book Now</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="js/i18n.js"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, collection, query, where, getDocs, orderBy, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBz_Sw2rxsJHE82wwyMinmsLxaLsf8_eik",
+            authDomain: "uges-bc814.firebaseapp.com",
+            projectId: "uges-bc814",
+            storageBucket: "uges-bc814.firebasestorage.app",
+            messagingSenderId: "257287676579",
+            appId: "1:257287676579:web:99647b04bcaacd49a81516"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const customerEmail = localStorage.getItem('uges_customer_email');
+        let allOrders = [];
+
+        if (!customerEmail) {
+            window.location.href = 'main-login.html';
+        }
+
+        // Section Toggling
+        window.showSection = (sectionId) => {
+            document.querySelectorAll('.dashboard-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(sectionId + '-section').classList.add('active');
+            const btn = document.getElementById('btn-' + sectionId);
+            if(btn) btn.classList.add('active');
+
+            if(window.innerWidth < 768) {
+                document.getElementById('mobileMenu').classList.remove('active');
+            }
+            
+            // Update URL hash without reload
+            history.replaceState(null, null, '#' + sectionId);
+        };
+
+        window.toggleMobileMenu = () => {
+            document.getElementById('mobileMenu').classList.toggle('active');
+        };
+
+        async function init() {
+            // Check hash
+            const hash = window.location.hash.replace('#', '');
+            if (hash === 'history' || hash === 'profile') {
+                showSection(hash);
+            }
+
+            await fetchProfile();
+            await fetchHistory();
+            
+            // Theme setup
+            const mode = localStorage.getItem('uges_theme') || 'white';
+            setTheme(mode);
+        }
+
+        async function fetchProfile() {
+            try {
+                const snap = await getDoc(doc(db, "customers", customerEmail));
+                if (snap.exists()) {
+                    const data = snap.data();
+                    document.getElementById('pName').innerText = data.name;
+                    document.getElementById('dispName').innerText = data.name;
+                    document.getElementById('dispEmail').innerText = data.email;
+                    document.getElementById('dispPhone').innerText = data.phone || 'Not provided';
+                    document.getElementById('dispWhatsapp').innerText = data.whatsapp || 'Not provided';
+                    
+                    const date = data.createdAt ? new Date(data.createdAt).toLocaleDateString() : 'N/A';
+                    document.getElementById('dispDate').innerText = date;
+                    
+                    document.getElementById('avatarIcon').innerText = data.name.charAt(0).toUpperCase();
+                }
+            } catch (err) {
+                console.error("Profile Fetch Error:", err);
+            }
+        }
+
+        async function fetchHistory() {
+            try {
+                const q = query(
+                    collection(db, "orders"), 
+                    where("customer_email", "==", customerEmail)
+                );
+                
+                // Use a real-time listener for the dashboard
+                onSnapshot(q, (snap) => {
+                    allOrders = [];
+                    snap.forEach(doc => {
+                        allOrders.push({ id: doc.id, ...doc.data() });
+                    });
+
+                    // Sort by timestamp local side if firestore index not ready
+                    allOrders.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+                    renderHistory(allOrders);
+                });
+            } catch (err) {
+                console.error("History Fetch Error:", err);
+            }
+        }
+
+        function renderHistory(data) {
+            const body = document.getElementById('historyTableBody');
+            const noData = document.getElementById('noData');
+            const table = document.getElementById('historyTable');
+
+            if (data.length === 0) {
+                body.innerHTML = '';
+                noData.style.display = 'block';
+                table.style.display = 'none';
+                return;
+            }
+
+            noData.style.display = 'none';
+            table.style.display = 'table';
+            body.innerHTML = '';
+
+            data.forEach((order, index) => {
+                const row = document.createElement('tr');
+                row.className = 'staggered-entry';
+                row.style.animationDelay = (index * 0.1) + 's';
+                
+                const date = new Date(order.timestamp).toLocaleDateString();
+                let status = order.payment_completed ? 'Completed' : (order.status === 'archived' ? 'Completed' : order.status);
+                let statusClass = order.payment_completed ? 'badge-completed' : `badge-${order.status}`;
+                
+                const displayAmount = order.negotiated_amount || order.calculated_charge || order.price || '0';
+                
+                let statusHTML = `<span class="badge ${statusClass}">${status.toUpperCase()}</span>`;
+                
+                // Show completion button if quotation is ready
+                if(order.status === 'quotation_pending' && order.quotation_status === 'completed') {
+                    statusHTML = `<button onclick="triggerQuotationComplete('${order.id}')" style="background:var(--pink); color:#fff; border:none; padding:8px 12px; border-radius:8px; font-weight:700; cursor:pointer; font-size:0.8rem; box-shadow:0 4px 10px rgba(255,46,99,0.2);">
+                        <i class="fas fa-check-circle"></i> QUOTATION COMPLETED (₹${order.negotiated_amount})
+                    </button>`;
+                }
+
+                row.innerHTML = `
+                    <td><code>#${order.id.substring(0, 8)}</code></td>
+                    <td style="font-weight: 500;">${(order.services || []).join(', ')}</td>
+                    <td style="color: #64748b;">${date}</td>
+                    <td>
+                        <div class="method-tag">
+                            <i class="fas fa-${getMethodIcon(order.payment_method)}"></i>
+                            ${(order.payment_method || 'PENDING').toUpperCase()}
+                        </div>
+                    </td>
+                    <td style="font-weight: 800;">₹${displayAmount}</td>
+                    <td>${statusHTML}</td>
+                `;
+                body.appendChild(row);
+            });
+        }
+
+        window.triggerQuotationComplete = async (orderId) => {
+            if (confirm("Do you want to proceed with this quotation and dispatch engineers?")) {
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(async (pos) => {
+                        try {
+                            const orderRef = doc(db, "orders", orderId);
+                            await updateDoc(orderRef, {
+                                customer_lat: pos.coords.latitude,
+                                customer_lng: pos.coords.longitude,
+                                status: 'pending'
+                                // total_amount: amount - but it's already in negotiated_amount
+                            });
+                            alert("Engineers are being notified!");
+                            window.location.href = `customer-track.html?orderId=${orderId}`;
+                        } catch (err) {
+                            console.error("Update Error:", err);
+                        }
+                    }, () => alert("Location permission required to dispatch engineers nearby."));
+                } else {
+                    alert("Geolocation is not supported by this browser.");
+                }
+            }
+        };
+
+        function getMethodIcon(method) {
+            switch(method) {
+                case 'cash': return 'money-bill-wave';
+                case 'gpay': return 'google-pay';
+                default: return 'credit-card';
+            }
+        }
+
+        window.filterHistory = () => {
+            const selectedDate = document.getElementById('historyDateFilter').value;
+            if (!selectedDate) {
+                renderHistory(allOrders);
+                return;
+            }
+
+            const filtered = allOrders.filter(order => {
+                const orderDate = new Date(order.timestamp).toISOString().split('T')[0];
+                return orderDate === selectedDate;
+            });
+
+            renderHistory(filtered);
+        };
+
+        window.handleLogout = () => {
+            localStorage.clear();
+            sessionStorage.clear();
+            window.location.href = 'main-login.html';
+        };
+
+        window.setTheme = (mode) => {
+            let actualTheme = mode;
+            if(mode === 'default') {
+                actualTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.body.setAttribute('data-theme', actualTheme);
+            localStorage.setItem('uges_theme', mode);
+        };
+
+        init();
+    </script>
+</body>
+</html>

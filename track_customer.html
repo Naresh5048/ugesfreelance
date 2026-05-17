@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Transit Tracking | UGES</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>
+        :root {
+            --blue: #1e293b;
+            --pink: #FF2E63;
+            --green: #22c55e;
+            --border: #e2e8f0;
+        }
+
+        body { font-family: 'Outfit', sans-serif; margin: 0; background: #ffffff; overflow-x: hidden; }
+        
+        .transmitter-card {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #map {
+            width: 100%;
+            height: 50vh;
+            background: #e5e7eb;
+            z-index: 1;
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            z-index: 1000;
+            background: var(--blue);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        /* Stats Panel */
+        .stats-panel {
+            width: 100%;
+            padding: 2rem 5%;
+            background: #fff;
+            border-radius: 30px 30px 0 0;
+            margin-top: -30px;
+            position: relative;
+            z-index: 5;
+            text-align: center;
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.05);
+        }
+
+        .loc-data {
+            font-weight: 700;
+            color: var(--blue);
+            font-size: 1.2rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .sub-data {
+            color: #64748b;
+            font-size: 0.85rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.4;
+        }
+
+        #Stats { 
+            display: flex; 
+            justify-content: center; 
+            gap: 40px; 
+            margin-bottom: 2rem; 
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 20px;
+        }
+        
+        #Stats div small { font-size: 0.7rem; color: #94a3b8; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+        #Stats div b { font-size: 1.3rem; color: var(--blue); }
+
+        /* Arrived Slider */
+        .slider-container {
+            width: 100%;
+            max-width: 350px;
+            background: #f1f5f9;
+            height: 60px;
+            border-radius: 30px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            margin: 1rem auto 2rem;
+        }
+
+        .slider-text { color: #94a3b8; font-weight: 600; font-size: 0.9rem; pointer-events: none; z-index: 1; }
+        #sliderBtn {
+            position: absolute;
+            left: 4px;
+            width: 52px;
+            height: 52px;
+            background: var(--green);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1.2rem;
+            cursor: pointer;
+            z-index: 2;
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+            touch-action: none;
+            user-select: none;
+        }
+
+        .slider-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--green); width: 0; opacity: 0.1; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+    <div class="transmitter-card">
+        <div class="status-badge"><i class="fas fa-satellite-dish"></i> LIVE TRANSMISSION</div>
+        <div id="map"></div>
+        
+        <div class="stats-panel">
+            <div class="loc-data">Mission In Progress</div>
+            <p class="sub-data">Directly navigating to customer's requested location. Your position is visible to the client.</p>
+
+            <div id="Stats">
+               <div><small>Distance</small><br><b id="distText">-- km</b></div>
+               <div><small>Estimated</small><br><b id="estText">-- mins</b></div>
+            </div>
+
+            <p style="font-size:0.8rem; color:#94a3b8; font-weight: 600; margin-bottom: 0.5rem;">SLIDE WHEN ARRIVED AT CUSTOMER DOORSTEP</p>
+            <div class="slider-container" id="sliderArea">
+                <div class="slider-fill" id="sliderFill"></div>
+                <span class="slider-text">SLIDE TO ARRIVE</span>
+                <div id="sliderBtn"><i class="fas fa-arrow-right"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 2: GPS Transmitter Logic -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+        import { getFirestore, doc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBz_Sw2rxsJHE82wwyMinmsLxaLsf8_eik",
+            authDomain: "uges-bc814.firebaseapp.com",
+            projectId: "uges-bc814",
+            storageBucket: "uges-bc814.firebasestorage.app",
+            messagingSenderId: "257287676579",
+            appId: "1:257287676579:web:99647b04bcaacd49a81516"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const orderId = urlParams.get('orderId');
+
+        if (!orderId) {
+            alert("No Order ID found!");
+            window.location.href = 'engineer-dashboard.html';
+        }
+
+        // Initialize Map
+        const map = L.map('map', { zoomControl: false }).setView([20, 78], 5);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
+
+        const engIcon = L.icon({
+            iconUrl: 'https://img.icons8.com/color/48/scooter.png',
+            iconSize: [40, 40],
+            iconAnchor: [20, 20]
+        });
+
+        const custIcon = L.icon({
+            iconUrl: 'https://img.icons8.com/color/48/marker.png',
+            iconSize: [40, 40],
+            iconAnchor: [20, 40]
+        });
+
+        let engMarker = L.marker([0, 0], { icon: engIcon }).addTo(map);
+        let custMarker = L.marker([0, 0], { icon: custIcon }).addTo(map);
+        let mapInitialized = false;
+
+        // Step 1: Initialize Database Listener (Always active)
+        const orderRef = doc(db, "orders", orderId);
+        let customerCoords = null;
+        
+        onSnapshot(orderRef, (snapshot) => {
+            const data = snapshot.data();
+            if (data && data.customer_lat && data.customer_lng) {
+                customerCoords = { lat: data.customer_lat, lng: data.customer_lng };
+                custMarker.setLatLng([customerCoords.lat, customerCoords.lng]);
+                
+                if (!mapInitialized) {
+                    map.setView([customerCoords.lat, customerCoords.lng], 15);
+                    mapInitialized = true;
+                }
+                fitBounds();
+            }
+        });
+
+        function fitBounds() {
+            if (engMarker.getLatLng().lat !== 0 && custMarker.getLatLng().lat !== 0) {
+                const group = L.featureGroup([engMarker, custMarker]);
+                map.fitBounds(group.getBounds().pad(0.3));
+            }
+        }
+
+        // Step 2: Start GPS Transmitter
+        if ("geolocation" in navigator) {
+            navigator.geolocation.watchPosition((pos) => {
+                const { latitude, longitude } = pos.coords;
+                engMarker.setLatLng([latitude, longitude]);
+                
+                // Update Firestore
+                updateDoc(orderRef, {
+                    engineer_lat: latitude,
+                    engineer_lng: longitude,
+                    last_update: new Date().toISOString()
+                });
+
+                // Update UI Distances
+                if (customerCoords) {
+                    const dist = calculateDistance(latitude, longitude, customerCoords.lat, customerCoords.lng);
+                    document.getElementById('distText').innerText = `${dist.toFixed(2)} km`;
+                    
+                    // Simple ETA (Assuming 30km/h average)
+                    const mins = Math.ceil((dist / 30) * 60);
+                    document.getElementById('estText').innerText = `${mins} mins`;
+                    fitBounds();
+                }
+
+            }, (err) => {
+                console.warn("GPS Error:", err.message);
+            }, {
+                enableHighAccuracy: true,
+                maximumAge: 0,
+                timeout: 15000
+            });
+        } else {
+            console.error("GPS Transmitter: Geolocation not supported");
+        }
+
+        // Haversine Implementation
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371; // Earth's radius in km
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+                      Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+
+        // SLIDER LOGIC
+
+
+        // 🚒 THE DEFINITIVE SLIDER ENGINE (Pointer Capture Edition)
+        const sliderBtn = document.getElementById('sliderBtn');
+        const sliderArea = document.getElementById('sliderArea');
+        const sliderFill = document.getElementById('sliderFill');
+        let isMoving = false;
+        let x0 = 0;
+        let leftBase = 5;
+
+        sliderBtn.onpointerdown = (e) => {
+            isMoving = true;
+            x0 = e.clientX;
+            sliderBtn.setPointerCapture(e.pointerId);
+            sliderBtn.style.transition = 'none';
+            console.log("SLIDER: Interaction Started");
+        };
+
+        sliderBtn.onpointermove = (e) => {
+            if (!isMoving) return;
+            const dx = e.clientX - x0;
+            const range = sliderArea.offsetWidth - sliderBtn.offsetWidth - 10;
+            
+            let val = dx;
+            if (val < 0) val = 0;
+            if (val > range) val = range;
+
+            sliderBtn.style.left = (val + leftBase) + 'px';
+            sliderFill.style.width = (val + 30) + 'px';
+
+            if (val >= range) {
+                isMoving = false;
+                sliderBtn.releasePointerCapture(e.pointerId);
+                console.log("SLIDER: Success! Processing Arrival...");
+                arrivedAtCustomer();
+            }
+        };
+
+        sliderBtn.onpointerup = (e) => {
+            if (!isMoving) return;
+            isMoving = false;
+            sliderBtn.releasePointerCapture(e.pointerId);
+            sliderBtn.style.transition = 'left 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28)';
+            sliderBtn.style.left = leftBase + 'px';
+            sliderFill.style.width = '0px';
+        };
+
+        async function arrivedAtCustomer() {
+             const statusRef = doc(db, "orders", orderId);
+             try {
+                // Show loader or disable UI
+                sliderBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                
+                await updateDoc(statusRef, {
+                    status: 'arrived',
+                    arrived_at: new Date().toISOString()
+                });
+                
+                window.location.href = `work-pre-inspection.html?orderId=${orderId}`;
+             } catch (err) {
+                 console.error("Critical Sync Error:", err);
+                 alert("Communication Link Failure. Check Internet.");
+                 // Reset slider
+                 sliderBtn.innerHTML = '<i class="fas fa-arrow-right"></i>';
+                 sliderBtn.style.left = leftBase + 'px';
+                 sliderFill.style.width = '0px';
+             }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UGES | Admin Verification</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root { --blue: #1e293b; --pink: #FF2E63; --green: #22c55e; }
+        body { font-family: 'Outfit', sans-serif; background: #f1f5f9; margin: 0; padding: 20px; }
+        
+        /* Auth Screen */
+        .auth-container {
+            max-width: 400px;
+            margin: 100px auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        /* List Screen */
+        .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .request-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        .req-img { width: 150px; height: 150px; object-fit: contain; cursor: pointer; border-radius: 10px; border: 1px solid #e2e8f0; }
+        .req-info { flex: 1; }
+        .badge { padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+        .pending { background: rgba(230,126,34,0.1); color: #e67e22; }
+        .completed { background: rgba(34,197,94,0.1); color: #22c55e; }
+
+        input { width: 100%; padding: 12px; margin: 15px 0; border: 1px solid #e2e8f0; border-radius: 8px; box-sizing: border-box; }
+        .btn { padding: 10px 20px; border-radius: 10px; border: none; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .btn-pink { background: var(--pink); color: #fff; }
+        .btn-green { background: var(--green); color: #fff; }
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .modal img { max-width: 100%; max-height: 90vh; }
+
+        @media (max-width: 600px) {
+            .request-card { flex-direction: column; text-align: center; }
+            .req-img { width: 100%; height: 200px; }
+            .badge { margin-bottom: 10px; display: inline-block; }
+            .admin-header { flex-direction: column; gap: 1rem; text-align: center; }
+        }
+
+        /* Decision Cards Styles */
+        .decision-card { 
+            padding: 18px; 
+            border: 2.5px solid #e2e8f0; 
+            border-radius: 15px; 
+            text-align: center; 
+            transition: all 0.3s ease; 
+            background: #fff;
+        }
+        .decision-card:hover { transform: translateY(-2px); border-color: #cbd5e1; }
+        
+        .radio-input:checked + .decision-card.completed { 
+            border-color: var(--green); 
+            background: rgba(34,197,94,0.08); 
+            color: var(--green); 
+            transform: translateY(-3px); 
+            box-shadow: 0 5px 15px rgba(34, 197, 94, 0.1); 
+        }
+        
+        .radio-input:checked + .decision-card.pending { 
+            border-color: #f59e0b; 
+            background: rgba(245,158,11,0.08); 
+            color: #f59e0b; 
+            transform: translateY(-3px); 
+            box-shadow: 0 5px 15px rgba(245, 158, 11, 0.1); 
+        }
+    </style>
+</head>
+<body>
+
+    <div id="authScreen" class="auth-container">
+        <img src="assets/logo.png" width="80" style="margin-bottom: 20px;">
+        <h1 style="font-size: 1.8rem; margin-bottom: 10px;">Security Hub</h1>
+        <p style="color: #64748b; margin-bottom: 30px;">Enter Administrative Code to audit payments.</p>
+        <div style="position: relative;">
+            <input type="password" id="adminPass" placeholder="Audit Password" style="padding-left: 45px;">
+            <i class="fas fa-lock" style="position: absolute; left: 15px; top: 28px; color: #cbd5e1;"></i>
+        </div>
+        <button class="btn btn-pink" style="width: 100%; height: 55px; font-size: 1.1rem; border-radius: 15px; margin-top: 10px;" onclick="verifyAdmin()">Unlock Portal</button>
+    </div>
+
+    <div id="adminPanel" style="display: none; max-width: 800px; margin: 0 auto; padding: 20px;">
+        <div class="admin-header" style="background: #fff; padding: 30px; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); margin-top: 20px;">
+            <div style="text-align: left;">
+                <h1 style="color: var(--blue); font-weight: 800; margin: 0;">Audit Console</h1>
+                <p style="margin: 5px 0 0; color: #64748b; font-weight: 500;">Real-time Payment Verifications</p>
+            </div>
+            <button class="btn btn-pink" style="padding: 12px 25px; border-radius: 12px;" onclick="location.reload()">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+        </div>
+        
+        <div id="requestList" style="margin-top: 30px;">
+            <div style="text-align: center; padding: 50px;">
+                <i class="fas fa-spinner fa-spin fa-3x" style="color: var(--pink); margin-bottom: 15px;"></i>
+                <p style="color: #64748b;">Syncing with cloud records...</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="zoomModal" class="modal" onclick="this.style.display='none'">
+        <img id="zoomedImg">
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+        import { getFirestore, collection, onSnapshot, doc, updateDoc, query, orderBy, getDoc } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBz_Sw2rxsJHE82wwyMinmsLxaLsf8_eik",
+            authDomain: "uges-bc814.firebaseapp.com",
+            projectId: "uges-bc814",
+            storageBucket: "uges-bc814.firebasestorage.app",
+            messagingSenderId: "257287676579",
+            appId: "1:257287676579:web:99647b04bcaacd49a81516"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const reqType = urlParams.get('type');
+        const reqId = urlParams.get('id');
+
+        window.verifyAdmin = () => {
+            const pass = document.getElementById('adminPass').value;
+            if (pass === 'uges@123') {
+                document.getElementById('authScreen').style.display = 'none';
+                document.getElementById('adminPanel').style.display = 'block';
+                
+                if (reqType && reqId) {
+                    loadSpecificRequest(reqType, reqId);
+                } else {
+                    loadRequests();
+                }
+            } else {
+                alert("Incorrect Password!");
+            }
+        };
+
+        async function loadSpecificRequest(type, id) {
+            const list = document.getElementById('requestList');
+            const collectionName = (type === 'maintenance') ? "maintenance_charges" : "verification_requests";
+            
+            try {
+                const snap = await getDoc(doc(db, collectionName, id));
+                if (!snap.exists()) {
+                    list.innerHTML = `<p style="text-align: center; color: #ef4444;">Request ID ${id} not found.</p>`;
+                    return;
+                }
+                renderCard(snap.id, snap.data(), type);
+            } catch (err) {
+                list.innerHTML = `<p style="text-align: center; color: #ef4444;">Error: ${err.message}</p>`;
+            }
+        }
+
+        function loadRequests() {
+            // Default to engineer registration requests
+            const q = query(collection(db, "verification_requests"), orderBy("timestamp", "desc"));
+            onSnapshot(q, (snapshot) => {
+                const list = document.getElementById('requestList');
+                list.innerHTML = '<h2>Engineer Registrations</h2>';
+                
+                if (snapshot.empty) {
+                    list.innerHTML += '<p style="text-align: center; color: #64748b;">No verification requests found.</p>';
+                } else {
+                    snapshot.forEach(docSnap => renderCard(docSnap.id, docSnap.data(), 'registration', true));
+                }
+
+                // Also load maintenance
+                loadMaintenanceList();
+            });
+        }
+
+        function loadMaintenanceList() {
+            const q = query(collection(db, "maintenance_charges"), orderBy("timestamp", "desc"));
+            onSnapshot(q, (snapshot) => {
+                const list = document.getElementById('requestList');
+                const mHeader = document.createElement('h2');
+                mHeader.style = "margin-top: 3rem; border-top: 1px solid #e2e8f0; padding-top: 2rem;";
+                mHeader.innerText = "Daily Maintenance Charges";
+                list.appendChild(mHeader);
+
+                if (snapshot.empty) {
+                    list.innerHTML += '<p style="text-align: center; color: #64748b;">No maintenance requests found.</p>';
+                } else {
+                    snapshot.forEach(docSnap => renderCard(docSnap.id, docSnap.data(), 'maintenance', true));
+                }
+            });
+        }
+
+        window.selectedStatusMap = {};
+        window.updateLocalMap = (id, status) => {
+            window.selectedStatusMap[id] = status;
+            console.log(`Local status for ${id} set to ${status}`);
+            
+            // Activate the submit button for this specific card
+            const submitBtn = document.getElementById(`submit_${id}`);
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = '1';
+                submitBtn.style.cursor = 'pointer';
+            }
+        };
+
+        function renderCard(id, data, type, append = false) {
+            const list = document.getElementById('requestList');
+            const card = document.createElement('div');
+            card.className = 'request-card';
+            card.style = "background: #fff; border-radius: 20px; padding: 25px; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.03); border: 1px solid #f1f5f9; display: flex; flex-direction: column; gap: 20px;";
+            
+            // Force selection: initialize this request's map entry to null
+            window.selectedStatusMap[id] = null;
+
+            const badgeColor = data.status === 'completed' ? 'var(--green)' : '#e67e22';
+            const badgeBg = data.status === 'completed' ? 'rgba(34,197,94,0.1)' : 'rgba(230,126,34,0.1)';
+
+            let details = `
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 15px;">
+                    <div>
+                        <h3 style="margin: 0; font-size: 1.2rem; display: flex; align-items: center; gap: 8px;">
+                            ${data.name || data.engineer_name || 'Verification Request'}
+                            ${type === 'maintenance' ? '<small style="background: #eff6ff; color: #3b82f6; padding: 2px 8px; border-radius: 6px; font-size: 0.65rem;">MAINTENANCE</small>' : ''}
+                        </h3>
+                        <p style="margin: 5px 0 0; font-size: 0.85rem; color: #64748b; font-weight: 500;">
+                            Received: ${new Date(data.timestamp || Date.now()).toLocaleString()}
+                        </p>
+                    </div>
+                    <span style="background: ${badgeBg}; color: ${badgeColor}; padding: 6px 14px; border-radius: 12px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.5px;">
+                        ${(data.status || 'PENDING').toUpperCase()}
+                    </span>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div style="background: #f8fafc; padding: 15px; border-radius: 12px;">
+                        <p style="margin: 0; font-size: 0.75rem; color: #94a3b8; font-weight: 700; text-transform: uppercase;">User Identity</p>
+                        <p style="margin: 5px 0 0; font-weight: 600; font-size: 0.95rem; color: var(--blue);">
+                            <i class="fas fa-phone-alt" style="width: 20px;"></i> ${data.phone || data.engineer_id || 'N/A'}
+                        </p>
+                    </div>
+                    <div style="background: #f8fafc; padding: 15px; border-radius: 12px;">
+                        <p style="margin: 0; font-size: 0.75rem; color: #94a3b8; font-weight: 700; text-transform: uppercase;">Request Detail</p>
+                        <p style="margin: 5px 0 0; font-weight: 700; color: var(--pink); font-size: 0.95rem;">
+                            <i class="fas fa-crown" style="width: 20px;"></i> ${data.plan || data.date || 'Standard'} ${data.amount ? '- ₹'+data.amount : ''}
+                        </p>
+                    </div>
+                </div>
+
+                <div style="margin-top: 10px;">
+                    <p style="font-weight: 800; color: var(--blue); margin-bottom: 12px; font-size: 0.95rem;">Select Payment Status:</p>
+                    <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                        <label style="flex: 1; min-width: 140px; cursor: pointer; position: relative;">
+                            <input type="radio" class="radio-input" name="status_${id}" value="completed" onchange="updateLocalMap('${id}', 'completed')" style="position: absolute; opacity: 0; width: 0; height: 0;">
+                            <div class="decision-card completed">
+                                <i class="fas fa-check-circle" style="display: block; font-size: 1.4rem; margin-bottom: 6px;"></i>
+                                <span style="font-size: 0.95rem; font-weight: 700;">Completed</span>
+                            </div>
+                        </label>
+                        <label style="flex: 1; min-width: 140px; cursor: pointer; position: relative;">
+                            <input type="radio" class="radio-input" name="status_${id}" value="pending" onchange="updateLocalMap('${id}', 'pending')" style="position: absolute; opacity: 0; width: 0; height: 0;">
+                            <div class="decision-card pending">
+                                <i class="fas fa-clock" style="display: block; font-size: 1.4rem; margin-bottom: 6px;"></i>
+                                <span style="font-size: 0.95rem; font-weight: 700;">Pending</span>
+                            </div>
+                        </label>
+                    </div>
+                    <button class="btn btn-pink" id="submit_${id}" disabled style="width: 100%; height: 55px; border-radius: 15px; margin-top: 20px; font-size: 1rem; font-weight: 800; box-shadow: 0 4px 15px rgba(255, 46, 99, 0.2); opacity: 0.5; cursor: not-allowed;" onclick="updateStatus('${id}', '${type}')">
+                       Submit Update
+                    </button>
+                </div>
+            `;
+
+            card.innerHTML = details;
+            if (append) list.appendChild(card);
+            else list.innerHTML = card.outerHTML;
+        }
+
+        window.updateStatus = async (id, type) => {
+            const status = window.selectedStatusMap[id];
+            if (!status) return alert("Please select a status first.");
+
+            const collectionName = (type === 'maintenance') ? "maintenance_charges" : "verification_requests";
+            const btn = document.getElementById(`submit_${id}`);
+            const originalText = btn.innerText;
+            btn.disabled = true;
+            btn.innerText = "Processing...";
+
+            try {
+                console.log(`Updating ${collectionName}/${id} to ${status}`);
+                await updateDoc(doc(db, collectionName, id), { 
+                    status: status, 
+                    lastVerified: new Date().toISOString()
+                });
+                alert(`SUCCESS: Payment marked as ${status.toUpperCase()}. The engineer's button is now activated.`);
+                if (reqId) window.location.href = "admin-verify.html"; 
+                else location.reload();
+            } catch (err) {
+                console.error("Update failed:", err);
+                alert("Update failed: " + err.message);
+                btn.disabled = false;
+                btn.innerText = originalText;
+            }
+        };
+
+        window.zoom = (src) => {
+            document.getElementById('zoomModal').style.display = 'flex';
+            document.getElementById('zoomedImg').src = src;
+        };
+    </script>
+</body>
+</html>

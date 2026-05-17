@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Quotation | UGES Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #FF2E63; --dark: #0f172a; --bg: #f8fafc; }
+        body { font-family: 'Outfit', sans-serif; background: var(--bg); display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 20px; }
+        .card { background: #fff; padding: 30px; border-radius: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.1); width: 100%; max-width: 450px; text-align: center; }
+        #auth, #main { display: none; }
+        h1 { font-size: 1.8rem; margin-bottom: 20px; color: var(--dark); }
+        input { width: 100%; padding: 15px; border-radius: 15px; border: 1px solid #ddd; margin-bottom: 20px; font-size: 1rem; box-sizing: border-box; }
+        button { width: 100%; padding: 15px; background: var(--primary); color: #fff; border: none; border-radius: 15px; font-weight: 700; cursor: pointer; transition: 0.3s; }
+        button:hover { filter: brightness(1.1); }
+        .item-info { background: #f1f5f9; padding: 20px; border-radius: 20px; text-align: left; margin-bottom: 25px; }
+        .item-info h3 { margin: 0 0 10px; color: var(--primary); }
+        .item-info p { margin: 5px 0; color: #475569; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div id="loader"><i class="fas fa-spinner fa-spin fa-3x" style="color:var(--primary)"></i></div>
+
+        <div id="auth">
+            <h1>Admin Verification</h1>
+            <p>Enter password to set product price</p>
+            <input type="password" id="pass" placeholder="Password">
+            <button onclick="checkAuth()">Verify</button>
+        </div>
+
+        <div id="main">
+            <h1>Set Final Price</h1>
+            <div class="item-info">
+                <h3 id="itemName">Item Name</h3>
+                <p id="partnerName">Partner: --</p>
+                <p id="customerName">Customer: --</p>
+            </div>
+            <input type="number" id="finalPrice" placeholder="Enter Negotiated Amount (₹)">
+            <button id="saveBtn" onclick="saveQuotation()">Submit Quotation</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBz_Sw2rxsJHE82wwyMinmsLxaLsf8_eik",
+            authDomain: "uges-bc814.firebaseapp.com",
+            projectId: "uges-bc814",
+            storageBucket: "uges-bc814.firebasestorage.app",
+            messagingSenderId: "257287676579",
+            appId: "1:257287676579:web:99647b04bcaacd49a81516"
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const orderId = new URLSearchParams(window.location.search).get('orderId');
+
+        window.checkAuth = () => {
+            if(document.getElementById('pass').value === 'uges@123') {
+                document.getElementById('auth').style.display = 'none';
+                document.getElementById('main').style.display = 'block';
+            } else alert("Invalid Password");
+        };
+
+        async function init() {
+            if(!orderId) { alert("Missing Order ID"); return; }
+            const snap = await getDoc(doc(db, "product_orders", orderId));
+            if(snap.exists()) {
+                const d = snap.data();
+                document.getElementById('itemName').textContent = d.itemName;
+                document.getElementById('partnerName').textContent = `Partner: ${d.partnerName}`;
+                document.getElementById('customerName').textContent = `Customer: ${d.customerName}`;
+                document.getElementById('loader').style.display = 'none';
+                document.getElementById('auth').style.display = 'block';
+            } else alert("Order not found");
+        }
+
+        window.saveQuotation = async () => {
+            const price = parseFloat(document.getElementById('finalPrice').value);
+            if(!price) return alert("Enter price");
+            const btn = document.getElementById('saveBtn');
+            btn.disabled = true; btn.innerText = "Saving...";
+            try {
+                await updateDoc(doc(db, "product_orders", orderId), {
+                    negotiated_amount: price,
+                    quotation_status: 'completed',
+                    status: 'awaiting_payment'
+                });
+                btn.innerText = "Success!";
+                setTimeout(() => window.close(), 1500);
+            } catch(e) { alert("Error saving"); btn.disabled = false; }
+        };
+        init();
+    </script>
+</body>
+</html>

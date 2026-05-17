@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Ledger | Accountant Dashboard | UGES</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --blue: #1e293b; --green: #22c55e; --pink: #FF2E63; --border: #e2e8f0; }
+        body { font-family: 'Outfit', sans-serif; margin: 0; background: #f1f5f9; }
+        
+        .header { background: var(--blue); color: #fff; padding: 2rem; border-bottom: 5px solid var(--pink); box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .container { padding: 3rem; }
+
+        .table-card { background: #fff; padding: 2rem; border-radius: 20px; box-shadow: 0 5x 25px rgba(0,0,0,0.05); overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 1000px; }
+        th { text-align: left; padding: 1.2rem; background: #f8fafc; color: #64748b; font-size: 0.9rem; letter-spacing: 1px; }
+        td { padding: 1.2rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        
+        .badge { padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; }
+        .badge.cash { background: rgba(34, 197, 94, 0.1); color: var(--green); }
+        .badge.digital { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+        
+        .amount { font-weight: 800; color: var(--blue); font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div style="max-width: 1400px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <h1 style="margin: 0;">Financial Oversight Dashboard</h1>
+                <p style="margin: 5px 0 0 0; opacity: 0.7;">Real-time settlement & ledger monitoring</p>
+            </div>
+            <div style="font-weight: 700; background: rgba(255,255,255,0.1); padding: 10px 20px; border-radius: 12px;">ACCOUNTANT PORTAL</div>
+        </div>
+    </header>
+
+    <div class="container" style="max-width: 1400px; margin: 0 auto;">
+        <div class="table-card">
+            <h2 style="margin-bottom: 2rem;"><i class="fas fa-file-invoice-dollar" style="color:var(--pink)"></i> Recent Settlements</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>SERVICE #</th>
+                        <th>CUSTOMER & CONTACT</th>
+                        <th>SERVICES ORDERED</th>
+                        <th>ENGINEER IN-CHARGE</th>
+                        <th>PAYMENT METHOD</th>
+                        <th>FINAL AMOUNT</th>
+                        <th>TIMESTAMP</th>
+                    </tr>
+                </thead>
+                <tbody id="ledgerTable">
+                    <!-- Rows injected here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Firebase -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, collection, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBz_Sw2rxsJHE82wwyMinmsLxaLsf8_eik",
+            authDomain: "uges-bc814.firebaseapp.com",
+            projectId: "uges-bc814",
+            storageBucket: "uges-bc814.firebasestorage.app",
+            messagingSenderId: "257287676579",
+            appId: "1:257287676579:web:99647b04bcaacd49a81516"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const table = document.getElementById('ledgerTable');
+
+        // Firestore Listener for Accountant Logs
+        const q = query(collection(db, "accountant_dashboard"), orderBy("timestamp", "desc"));
+        
+        onSnapshot(q, async (snapshot) => {
+            if(snapshot.empty) {
+                table.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 4rem; color: #64748b;">No financial logs available in Firestore.</td></tr>`;
+                return;
+            }
+
+            table.innerHTML = '';
+            
+            for (const docSnapshot of snapshot.docs) {
+                const log = docSnapshot.data();
+                
+                // Fetch Engineer Name from Firestore
+                const eSnap = await getDoc(doc(db, "engineers", log.engineer_id));
+                const engName = eSnap.exists() ? eSnap.data().name : 'Unknown Engineer';
+                const engPhone = eSnap.exists() ? eSnap.data().phone || eSnap.data().personalContact : '';
+
+                const row = document.createElement('tr');
+                const isCash = log.method === 'cash';
+                
+                row.innerHTML = `
+                    <td><code>${(log.orderId || '').substring(0, 8)}...</code></td>
+                    <td>
+                        <div style="font-weight: 700; color: var(--blue);">${log.customer_name}</div>
+                        <div style="font-size: 0.85rem; color: #64748b;">${log.customer_phone || ''}</div>
+                    </td>
+                    <td><div style="max-width: 250px; font-size: 0.9rem;">${(log.services || []).join(', ')}</div></td>
+                    <td>
+                        <div style="font-weight: 700;">${engName}</div>
+                        <div style="font-size: 0.85rem; color: #64748b;">${engPhone}</div>
+                    </td>
+                    <td><span class="badge ${isCash ? 'cash' : 'digital'}">${(log.method || '').toUpperCase()}</span></td>
+                    <td class="amount">₹${log.amount}</td>
+                    <td style="font-size: 0.85rem; color: #64748b;">${log.timestamp ? new Date(log.timestamp).toLocaleString() : '-'}</td>
+                `;
+                table.appendChild(row);
+            }
+        });
+    </script>
+</body>
+</html>

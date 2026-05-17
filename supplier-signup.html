@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UGES - Supplier & Dealer Registration</title>
+    <link rel="stylesheet" href="css/styles.css?v=1.0.2">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        .dynamic-section { display: none; }
+        .dynamic-section.active { display: block; animation: zoomIn 0.5s ease; }
+
+        /* ID Card Modal */
+        .id-modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .id-card-container {
+            background: #ffffff;
+            width: 340px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            text-align: center;
+            animation: zoomIn 0.4s ease-out;
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .id-card-header {
+            background: linear-gradient(135deg, #FF2E63, #e91e63);
+            color: #ffffff;
+            padding: 25px 15px 45px;
+            text-transform: uppercase;
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            position: relative;
+        }
+
+        .id-card-logo-container {
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70px;
+            height: 70px;
+            background: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            border: 3px solid #ffffff;
+            z-index: 2;
+        }
+
+        .id-card-logo {
+            width: 50px;
+            height: auto;
+        }
+
+        .id-card-content-body {
+            padding: 45px 20px 25px;
+            background: #ffffff;
+            position: relative;
+            z-index: 1;
+        }
+
+        .id-card-photo {
+            width: 110px;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 2px solid #edeff2;
+            margin: 0 auto 15px;
+            display: block;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .id-card-name {
+            font-size: 1.4rem;
+            color: #0f172a;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .id-card-subtext {
+            color: #FF2E63;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .id-card-id {
+            background: #f8f9fa;
+            color: #0f172a;
+            border: 1px dashed #dcdde1;
+            padding: 6px 15px;
+            border-radius: 8px;
+            display: inline-block;
+            font-weight: 600;
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        /* Subscription & Payment Styles */
+        .subscription-container {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: #f8fafc;
+            border-radius: 15px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .sub-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .sub-card {
+            background: #fff;
+            border: 2px solid #e2e8f0;
+            padding: 1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .sub-card.active {
+            border-color: #FF2E63;
+            background: #fff5f7;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 46, 99, 0.1);
+        }
+
+        .sub-card h4 {
+            margin: 0;
+            color: #0f172a;
+            font-size: 1.2rem;
+        }
+
+        .sub-card p {
+            margin: 5px 0 0;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .payment-methods {
+            margin-top: 1.5rem;
+            display: none;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .pay-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #fff;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .pay-btn:hover {
+            border-color: #FF2E63;
+            background: #fdf2f8;
+        }
+
+        .pay-btn i { font-size: 1.2rem; }
+
+        .btn-payment-done {
+            width: 100%;
+            margin-top: 1rem;
+            background: #22c55e;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            display: none;
+        }
+
+        .btn-locked {
+            opacity: 0.5;
+            cursor: not-allowed !important;
+            filter: grayscale(1);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-completed { background: #dcfce7; color: #166534; }
+    </style>
+</head>
+<body class="portal-body">
+    <div class="main-wrapper">
+        <section class="login-section">
+            <div class="login-card" style="width: 100%; max-width: 650px; display: block;">
+                <div class="logo-container">
+                    <img src="assets/logo.png" alt="UGES Logo" class="card-logo">
+                </div>
+                <h2>Supplier & Dealer Registration</h2>
+                <form id="supplierSignupForm" novalidate>
+                    
+                    <!-- Role Selection -->
+                    <div class="input-group">
+                        <label for="supplierRole">Select Your Role *</label>
+                        <select id="supplierRole" required>
+                            <option value="">-- Choose Role --</option>
+                            <option value="supplier">Supplier</option>
+                            <option value="distributor">Dealer / Distributor</option>
+                            <option value="partner">Business Partner</option>
+                        </select>
+                        <span class="error-msg" id="supplierRoleError"></span>
+                    </div>
+
+                    <!-- ============================================== -->
+                    <!--             SUPPLIER SECTION                   -->
+                    <!-- ============================================== -->
+                    <div id="supplierFields" class="dynamic-section">
+                        <h3 style="margin: 1.5rem 0 1rem; border-bottom: 2px solid #f0f0f0; padding-bottom: 0.5rem;">Supplier Details</h3>
+                        <div class="input-row" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                            <div class="input-group" style="flex: 1; min-width: 280px;">
+                                <label for="supOrgName">Organization/Company Name *</label>
+                                <input type="text" id="supOrgName" placeholder="Legal entity name">
+                            </div>
+                            <div class="input-group" style="flex: 1; min-width: 280px;">
+                                <label for="supContactName">Contact Person Name *</label>
+                                <input type="text" id="supContactName" placeholder="First and last name">
+                            </div>
+                        </div>
+
+                        <div class="input-row" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                            <div class="input-group" style="flex: 1; min-width: 280px;">
+                                <label for="supEmail">Business Email Address * (Mandatory)</label>
+                                <input type="email" id="supEmail" placeholder="Primary communication channel">
+                                <span class="error-msg" id="supEmailError"></span>
+                            </div>
+                            <div class="input-group" style="flex: 1; min-width: 280px;">
+                                <label for="supPhone">Phone Number *</label>
+                                <input type="tel" id="supPhone" placeholder="Office or mobile line">
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="supCategory">Supplier Category/Industry *</label>
+                            <select id="supCategory">
+                                <option value="">-- Select Industry --</option>
+                                <option>Cook/Chef</option>
+                                <option>Herbals</option>
+                                <option>Medical(Human's/ Vitanary)</option>
+                                <option>Fashion</option>
+                                <option>Foods</option>
+                                <option>Cabs</option>
+                                <option>Electricals</option>
+                                <option>Electronics</option>
+                                <option>Cleaning service</option>
+                                <option>Furniture</option>
+                                <option>Beauty</option>
+                                <option>Home decors</option>
+                                <option>Appliances</option>
+                                <option>Auto accessories</option>
+                                <option>IT and digital services</option>
+                                <option>Digital marketing</option>
+                                <option>Priest</option>
+                                <option>All type Transportation</option>
+                                <option>Toys</option>
+                                <option>Education</option>
+                                <option>Export and import</option>
+                                <option>Pre-crop booking facility (Agriculture)</option>
+                                <option>All types of Drones services</option>
+                                <option>Computer couching</option>
+                                <option>Online tution facility</option>
+                                <option>Marriage bureaus</option>
+                                <option>Sports</option>
+                                <option>Dance</option>
+                                <option>Flower's market</option>
+                                <option>Construction raw material suppliers</option>
+                                <option>Pets</option>
+                                <option>Online Documentation service</option>
+                                <option>Salons</option>
+                                <option>Tourism</option>
+                                <option>Automobiles</option>
+                                <option>Milk Dairy</option>
+                                <option>Fertilizers</option>
+                                <option>Non-veg products</option>
+                                <option>Vegetables</option>
+                                <option>Event managers</option>
+                                <option>Consultancy</option>
+                                <option>Photography</option>
+                                <option>Fruits</option>
+                                <option>Recycling materials</option>
+                                <option>Others</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="supAddress">Company Address *</label>
+                            <input type="text" id="supAddress" placeholder="Street, City, Postal Code">
+                        </div>
+
+                        <div class="input-row" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                            <div class="input-group" style="flex: 1; min-width: 280px;">
+                                <label for="supCountry">Country/Region *</label>
+                                <input type="text" id="supCountry" placeholder="Location for compliance">
+                            </div>
+                            <div class="input-group" style="flex: 1; min-width: 280px;">
+                                <label for="supTaxId">Tax ID / Company Registration Number * (Mandatory)</label>
+                                <input type="text" id="supTaxId" placeholder="Legal identifier">
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="supWebsite">Website URL (Optional)</label>
+                            <input type="url" id="supWebsite" placeholder="https://">
+                        </div>
+
+                        <div class="input-group">
+                            <label for="supLocation">Supply Location * (Mandatory)</label>
+                            <input type="text" id="supLocation" placeholder="e.g. Vijayawada" required>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="supPhoto">Company Logo / Photo *</label>
+                            <input type="file" id="supPhoto" accept=".jpg, .jpeg, .png">
+                        </div>
+                    </div>
+
+                    <!-- ============================================== -->
+                    <!--             DISTRIBUTOR SECTION                -->
+                    <!-- ============================================== -->
+                    <div id="distributorFields" class="dynamic-section">
+                        <h3 style="margin: 1.5rem 0 1rem; border-bottom: 2px solid #f0f0f0; padding-bottom: 0.5rem;">Distributor Details</h3>
+                        <div class="input-row" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                            <div class="input-group" style="flex: 1; min-width: 280px;">
+                                <label for="distName">Company Name *</label>
+                                <input type="text" id="distName" placeholder="Full legal name of the business">
+                            </div>
+                            <div class="input-group" style="flex: 1; min-width: 280px;">
+                                <label for="distContactName">Contact Person Name *</label>
+                                <input type="text" id="distContactName" placeholder="Name of authorized representative">
+                            </div>
+                        </div>
+
+                        <div class="input-row" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                            <div class="input-group" style="flex: 1; min-width: 280px;">
+                                <label for="distEmail">Email Address *</label>
+                                <input type="email" id="distEmail" placeholder="Primary business email">
+                                <span class="error-msg" id="distEmailError"></span>
+                            </div>
+                            <div class="input-group" style="flex: 1; min-width: 280px;">
+                                <label for="distPhone">Phone/Mobile Number * (Mandatory)</label>
+                                <input type="tel" id="distPhone" placeholder="Primary contact number">
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="distAddress">Business Address *</label>
+                            <input type="text" id="distAddress" placeholder="Physical location of the distributor">
+                        </div>
+
+                        <div class="input-row" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                            <div class="input-group" style="flex: 1; min-width: 280px;">
+                                <label for="distTaxId">Tax ID/License Number * (Mandatory)</label>
+                                <input type="text" id="distTaxId" placeholder="Tax/VAT number for invoicing">
+                            </div>
+                            <div class="input-group" style="flex: 1; min-width: 280px;">
+                                <label for="distWebsite">Company Website (Optional)</label>
+                                <input type="url" id="distWebsite" placeholder="Official website URL">
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="distCategory">Industry/Sector *</label>
+                            <select id="distCategory">
+                                <option value="">-- Select Industry --</option>
+                                <option>Cook/Chef</option>
+                                <option>Herbals</option>
+                                <option>Medical(Human's/ Vitanary)</option>
+                                <option>Fashion</option>
+                                <option>Foods</option>
+                                <option>Cabs</option>
+                                <option>Electricals</option>
+                                <option>Electronics</option>
+                                <option>Cleaning service</option>
+                                <option>Furniture</option>
+                                <option>Beauty</option>
+                                <option>Home decors</option>
+                                <option>Appliances</option>
+                                <option>Auto accessories</option>
+                                <option>IT and digital services</option>
+                                <option>Digital marketing</option>
+                                <option>Priest</option>
+                                <option>All type Transportation</option>
+                                <option>Toys</option>
+                                <option>Education</option>
+                                <option>Export and import</option>
+                                <option>Pre-crop booking facility (Agriculture)</option>
+                                <option>All types of Drones services</option>
+                                <option>Computer couching</option>
+                                <option>Online tution facility</option>
+                                <option>Marriage bureaus</option>
+                                <option>Sports</option>
+                                <option>Dance</option>
+                                <option>Flower's market</option>
+                                <option>Construction raw material suppliers</option>
+                                <option>Pets</option>
+                                <option>Online Documentation service</option>
+                                <option>Salons</option>
+                                <option>Tourism</option>
+                                <option>Automobiles</option>
+                                <option>Milk Dairy</option>
+                                <option>Fertilizers</option>
+                                <option>Non-veg products</option>
+                                <option>Vegetables</option>
+                                <option>Event managers</option>
+                                <option>Consultancy</option>
+                                <option>Photography</option>
+                                <option>Fruits</option>
+                                <option>Recycling materials</option>
+                                <option>Others</option>
+                            </select>
+                        </div>
+
+                        <div class="input-row" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                            <div class="input-group" style="flex: 1; min-width: 280px;">
+                                <label for="distRevenue">Annual Revenue/Company Size</label>
+                                <input type="text" id="distRevenue" placeholder="Used for segmentation">
+                            </div>
+                            <div class="input-group" style="flex: 1; min-width: 280px;">
+                                <label for="distRegion">Geographical Territory/Region (Optional)</label>
+                                <input type="text" id="distRegion" placeholder="e.g., North Region">
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="distLocation">Supply Location * (Mandatory)</label>
+                            <input type="text" id="distLocation" placeholder="e.g. Vijayawada" required>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="distPhoto">Company Logo / Photo *</label>
+                            <input type="file" id="distPhoto" accept=".jpg, .jpeg, .png">
+                        </div>
+                    </div>
+
+                    <!-- ============================================== -->
+                    <!--             BUSINESS PARTNER SECTION           -->
+                    <!-- ============================================== -->
+                    <div id="partnerFields" class="dynamic-section">
+                        <h3 style="margin: 1.5rem 0 1rem; border-bottom: 2px solid #f0f0f0; padding-bottom: 0.5rem;">Business Partner Details</h3>
+                        <div class="input-row" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                            <div class="input-group" style="flex: 1; min-width: 280px;">
+                                <label for="partOrgName">Organization Name *</label>
+                                <input type="text" id="partOrgName" placeholder="Business name">
+                            </div>
+                            <div class="input-group" style="flex: 1; min-width: 280px;">
+                                <label for="partContactName">Partner Name *</label>
+                                <input type="text" id="partContactName" placeholder="Key contact person">
+                            </div>
+                        </div>
+
+                        <div class="input-row" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                            <div class="input-group" style="flex: 1; min-width: 280px;">
+                                <label for="partEmail">Partner Email *</label>
+                                <input type="email" id="partEmail" placeholder="Official email">
+                                <span class="error-msg" id="partEmailError"></span>
+                            </div>
+                            <div class="input-group" style="flex: 1; min-width: 280px;">
+                                <label for="partPhone">Phone Number *</label>
+                                <input type="tel" id="partPhone" placeholder="Mobile/Office">
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="partAddress">Headquarters Address *</label>
+                            <input type="text" id="partAddress" placeholder="Street, City, ZIP">
+                        </div>
+
+                        <div class="input-row" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                            <div class="input-group" style="flex: 1; min-width: 280px;">
+                                <label for="partTaxId">PAN/GST Number *</label>
+                                <input type="text" id="partTaxId" placeholder="Tax registration identifier">
+                            </div>
+                            <div class="input-group" style="flex: 1; min-width: 280px;">
+                                <label for="partLocation">Operation Location *</label>
+                                <input type="text" id="partLocation" placeholder="Primary city of operation">
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="partCategory">Service Sector *</label>
+                            <select id="partCategory">
+                                <option value="">-- Choose Category --</option>
+                                <option>Technical Maintenance</option>
+                                <option>Logistics Solutions</option>
+                                <option>Financial services</option>
+                                <option>Digital Marketing</option>
+                                <option>Consultancy</option>
+                                <option>Salons</option>
+                                <option>Tourism</option>
+                                <option>Automobiles</option>
+                                <option>Milk Dairy</option>
+                                <option>Fertilizers</option>
+                                <option>Non-veg products</option>
+                                <option>Vegetables</option>
+                                <option>Event managers</option>
+                                <option>Photography</option>
+                                <option>Fruits</option>
+                                <option>Recycling materials</option>
+                                <option>Others</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="partPhoto">Partner Photo / Logo *</label>
+                            <input type="file" id="partPhoto" accept=".jpg, .jpeg, .png">
+                        </div>
+                    </div>
+
+                    <!-- Common Passwords -->
+                    <div id="passwordSection" style="display: none;">
+                        <div class="input-row" style="display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap;">
+                            <div class="input-group" style="flex: 1; min-width: 250px;">
+                                <label for="signupPassword">Create Password *</label>
+                                <input type="password" id="signupPassword" placeholder="Strong password">
+                                <span class="error-msg" id="signupPasswordError"></span>
+                            </div>
+                            <div class="input-group" style="flex: 1; min-width: 250px;">
+                                <label for="confirmPassword">Confirm Password *</label>
+                                <input type="password" id="confirmPassword" placeholder="Confirm password">
+                                <span class="error-msg" id="confirmPasswordError"></span>
+                            </div>
+                        </div>
+
+                        <div class="subscription-container">
+                            <h3 style="font-size: 1rem; margin-bottom: 0.5rem; color: #0f172a;">Select Subscription Plan *</h3>
+                            <div class="sub-options">
+                                <div class="sub-card" onclick="selectPlan(49, event)">
+                                    <h4>₹49</h4>
+                                    <p>6 Months Plan</p>
+                                </div>
+                                <div class="sub-card" onclick="selectPlan(99, event)">
+                                    <h4>₹99</h4>
+                                    <p>1 Year Plan</p>
+                                </div>
+                            </div>
+
+                            <div id="paymentArea" style="margin-top: 1.5rem; display: none;">
+                                <p style="font-size: 0.9rem; font-weight: 600; margin-bottom: 0.8rem;">Choose Payment App:</p>
+                                <div class="payment-methods" style="display: grid;">
+                                    <button type="button" class="pay-btn" onclick="payVia('phonepe')">
+                                        <i class="fas fa-paper-plane" style="color: #6739B7;"></i> PhonePe
+                                    </button>
+                                    <button type="button" class="pay-btn" onclick="payVia('gpay')">
+                                        <i class="fab fa-google-pay" style="color: #4285F4;"></i> GPay
+                                    </button>
+                                    <button type="button" class="pay-btn" onclick="payVia('navi')">
+                                        <i class="fas fa-university" style="color: #FF5722;"></i> Navi
+                                    </button>
+                                    <button type="button" class="pay-btn" onclick="payVia('paytm')">
+                                        <i class="fas fa-wallet" style="color: #00b9f1;"></i> Paytm
+                                    </button>
+                                </div>
+                                <button type="button" id="paymentCompletedBtn" class="btn-payment-done" onclick="notifyAdminPayment()">
+                                    <i class="fas fa-check-circle"></i> Payment Completed
+                                </button>
+                                <p id="paymentStatusText" style="margin-top: 10px; font-size: 0.85rem; text-align: center; color: #64748b; font-weight: 500;"></p>
+                            </div>
+                        </div>
+
+                        <div class="button-row" style="margin-top: 1.5rem;">
+                            <button type="submit" id="registerBtn" class="btn btn-pink btn-locked" disabled title="Complete payment to unlock">Register</button>
+                            <button type="button" class="btn btn-outline" onclick="window.location.href='main-login.html'">Login Instead</button>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 1.5rem;">
+                        <button type="button" class="btn btn-outline" style="width: 100%; border-radius: 10px;" onclick="window.location.href='index.html'">← Back to Portal</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ID Card Modal -->
+        <div class="id-modal-overlay" id="supplierIdModalOverlay">
+            <div class="id-card-container">
+                <button class="modal-close" onclick="document.getElementById('supplierIdModalOverlay').style.display='none'"><i class="fas fa-times"></i></button>
+                <div class="id-card-header">
+                    UGES Partner Network
+                    <div class="id-card-logo-container">
+                        <img src="assets/logo.png" class="id-card-logo" alt="Logo">
+                    </div>
+                </div>
+                <div class="id-card-content-body">
+                    <img src="https://via.placeholder.com/150" class="id-card-photo" id="supplierIdPhotoPreview" alt="Profile">
+                    <div class="id-card-name" id="supplierIdNamePreview">-</div>
+                    <div class="id-card-subtext" id="supplierIdRolePreview">-</div>
+                    <div class="id-card-id" id="supplierIdNumPreview">ID: 000000</div>
+                    <p style="font-size: 0.8rem; color:#a4b0be; margin-top: 10px;">Official UGES Authorized Partner</p>
+                    <button type="button" class="btn btn-pink" style="margin-top: 20px; width: 100%; border-radius: 8px; font-weight: 500;" id="supplierLoginBtn">Proceed to Login</button>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-content">
+                <div class="footer-section footer-brand">
+                    <div class="footer-logo-text">
+                        <img src="assets/logo.png" alt="UGES">
+                        <span>UGES</span>
+                    </div>
+                    <p>PRECISION. SCALABILITY. EXCELLENCE. Bridging the gap between users and engineering.</p>
+                </div>
+                
+                <div class="footer-section footer-contact">
+                    <h3>Contact Us</h3>
+                    <p><i class="fas fa-envelope"></i> <a href="mailto:uges24.7customerssupport@gmail.com">uges24.7customerssupport@gmail.com</a></p>
+                    <p><i class="fas fa-map-marker-alt"></i> 1-28, Keerthirayuni Gudem, Chandrala, Mylavaram, Krishna District – 521230, Andhra Pradesh, India</p>
+                </div>
+                
+                <div class="footer-section footer-social">
+                    <h3>Follow Us</h3>
+                    <div class="social-links">
+                        <a href="https://www.facebook.com/share/1bjsV27gtU/" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                        <a href="https://x.com/ujwal24883" target="_blank"><i class="fab fa-x-twitter"></i></a>
+                        <a href="https://www.instagram.com/uges.2224?utm_source=qr&igsh=bXQybTF4bmMzMThs" target="_blank"><i class="fab fa-instagram"></i></a>
+                        <a href="https://www.linkedin.com/in/ujwal-borra-257131317?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" target="_blank"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="https://youtube.com/@uges.2224?si=MRIBSp_SHrb0wROQ" target="_blank" title="YouTube"><i class="fab fa-youtube"></i></a>
+                        <a href="https://wa.me/919346686110" target="_blank" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 UJWAL GLOBAL ENGINEERING SERVICES. All rights reserved.</p>
+            </div>
+        </footer>
+
+        <div id="notificationArea" class="notification-container"></div>
+    </div>
+
+    <script type="module">
+        import { db, doc, onSnapshot, setDoc } from "./js/script.js";
+
+        let selectedAmount = 0;
+        let registrationStatusListener = null;
+        let currentSignupId = null;
+
+        window.selectPlan = (amount, event) => {
+            selectedAmount = amount;
+            document.querySelectorAll('.sub-card').forEach(card => card.classList.remove('active'));
+            if (event && event.currentTarget) {
+                event.currentTarget.classList.add('active');
+            }
+            document.getElementById('paymentArea').style.display = 'block';
+            document.getElementById('paymentCompletedBtn').style.display = 'block';
+        };
+
+        window.payVia = (appType) => {
+            if (!selectedAmount) return alert("Please select a plan first!");
+
+            const upiIds = {
+                phonepe: '7989141037-2@ibl',
+                gpay: 'ujwalborra2224@okaxis',
+                navi: '7989141037@naviaxis',
+                paytm: '7989141037@ptyes'
+            };
+
+            const upiId = upiIds[appType];
+            const upiUri = `upi://pay?pa=${upiId}&pn=UGES&am=${selectedAmount}&cu=INR&tn=${encodeURIComponent('UGES Subscription')}`;
+            
+            // Adding an alert to confirm the redirection
+            alert(`Opening ${appType.toUpperCase()}. Please complete the payment of ₹${selectedAmount} to UGES.`);
+            
+            try {
+                window.location.assign(upiUri);
+            } catch (err) {
+                console.error("Deep link failed:", err);
+                window.location.href = upiUri;
+            }
+        };
+
+        window.notifyAdminPayment = async () => {
+            const role = document.getElementById('supplierRole').value;
+            let name = "";
+            let phone = "";
+            let email = "";
+
+            if (role === 'supplier') {
+                name = document.getElementById('supContactName').value;
+                phone = document.getElementById('supPhone').value;
+                email = document.getElementById('supEmail').value;
+            } else if (role === 'distributor') {
+                name = document.getElementById('distContactName').value;
+                phone = document.getElementById('distPhone').value;
+                email = document.getElementById('distEmail').value;
+            } else if (role === 'partner') {
+                name = document.getElementById('partContactName').value;
+                phone = document.getElementById('partPhone').value;
+                email = document.getElementById('partEmail').value;
+            }
+
+            if (!name || !phone || !email) {
+                alert("Please fill in your contact details (Name, Phone, Email) before confirming payment.");
+                return;
+            }
+
+            // Create a unique ID for this signup session based on email/timestamp
+            currentSignupId = `signup_${Date.now()}_${email.split('@')[0]}`;
+            
+            // Create a record in Firestore for admin to update status
+            try {
+                await setDoc(doc(db, "pending_partner_payments", currentSignupId), {
+                    id: currentSignupId,
+                    name: name,
+                    phone: phone,
+                    email: email,
+                    role: role,
+                    amount: selectedAmount,
+                    status: 'pending',
+                    timestamp: new Date().toISOString()
+                });
+
+                // Start listening for status change
+                startStatusListener(currentSignupId);
+
+                const adminVerifyLink = `${window.location.origin}/admin-verify-payment.html?sid=${currentSignupId}`;
+                const message = `Hello UGES Admin,\n\nI have completed the payment for my UGES subscription.\n\n*Partner Details:*\nName: ${name}\nRole: ${role}\nPlan: ₹${selectedAmount}\n\n*Note:* please send youre payment screenshot of youre subscription plan to confirm youre payment by uges\n\n*Admin Verification Link:*\n${adminVerifyLink}`;
+                
+                const whatsappUrl = `https://wa.me/917989141037?text=${encodeURIComponent(message)}`;
+                window.open(whatsappUrl, '_blank');
+
+                document.getElementById('paymentStatusText').innerHTML = `<span class="status-badge status-pending">Waiting for Admin Approval...</span><br><small>Click "Register" once admin approves.</small>`;
+                alert("Sent notification to admin! Please wait for approval to unlock the Register button.");
+            } catch (error) {
+                console.error("Firestore Error:", error);
+                alert("Error connecting to server. Please try again.");
+            }
+        };
+
+        function startStatusListener(sid) {
+            if (registrationStatusListener) registrationStatusListener();
+            
+            registrationStatusListener = onSnapshot(doc(db, "pending_partner_payments", sid), (docSnap) => {
+                if (docSnap.exists() && docSnap.data().status === 'completed') {
+                    const regBtn = document.getElementById('registerBtn');
+                    regBtn.disabled = false;
+                    regBtn.classList.remove('btn-locked');
+                    regBtn.title = "Register Now!";
+                    document.getElementById('paymentStatusText').innerHTML = `<span class="status-badge status-completed">Payment Verified! Registration Unlocked.</span>`;
+                    
+                    // Stop listening once verified
+                    registrationStatusListener();
+                }
+            });
+        }
+
+        document.getElementById('supplierRole').addEventListener('change', function() {
+            document.querySelectorAll('.dynamic-section').forEach(el => el.classList.remove('active'));
+            document.getElementById('passwordSection').style.display = 'none';
+            
+            const val = this.value;
+            if (val === 'supplier') {
+                document.getElementById('supplierFields').classList.add('active');
+                document.getElementById('passwordSection').style.display = 'block';
+            } else if (val === 'distributor') {
+                document.getElementById('distributorFields').classList.add('active');
+                document.getElementById('passwordSection').style.display = 'block';
+            } else if (val === 'partner') {
+                document.getElementById('partnerFields').classList.add('active');
+                document.getElementById('passwordSection').style.display = 'block';
+            }
+        });
+
+        // Set up the login button to pre-fill
+        document.getElementById('supplierLoginBtn').addEventListener('click', function() {
+            const rawIdText = document.getElementById('supplierIdNumPreview').textContent;
+            const id = rawIdText.replace('ID: ', '').trim();
+            const actualRole = document.getElementById('supplierRole').value;
+            sessionStorage.setItem('prefilled_id', id);
+            sessionStorage.setItem('prefilled_role', actualRole === 'partner' ? 'partner' : 'supplier');
+            window.location.href = 'main-login.html';
+        });
+    </script>
+    <script type="module" src="js/script.js"></script>
+</body>
+</html>

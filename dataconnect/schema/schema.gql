@@ -1,0 +1,40 @@
+type User @table {
+  username: String!
+  email: String!
+  role: String!
+  department: String
+}
+
+type Service @table {
+  name: String!
+  description: String!
+  ownerTeam: String!
+  documentationLink: String
+}
+
+type FeedbackItem @table {
+  user: User
+  service: Service
+  title: String!
+  description: String!
+  category: String!
+  status: String!
+  createdAt: Timestamp!
+  updatedAt: Timestamp!
+  assignedToUser: User
+}
+
+type Comment @table {
+  user: User
+  feedbackItem: FeedbackItem
+  content: String!
+  createdAt: Timestamp!
+  isInternal: Boolean
+}
+
+type Attachment @table {
+  feedbackItem: FeedbackItem
+  fileName: String!
+  fileUrl: String!
+  fileType: String!
+}

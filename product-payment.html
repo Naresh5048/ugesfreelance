@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Payment | UGES</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #FF2E63; --blue: #3498db; --bg: #f8fafc; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Outfit', sans-serif; background: var(--bg); display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 20px; }
+        .payment-card { background: #fff; padding: 30px; border-radius: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.1); width: 100%; max-width: 450px; text-align: center; }
+        .header h1 { font-size: 1.8rem; color: var(--primary); margin-bottom: 5px; }
+        .amount-display { font-size: 2.5rem; font-weight: 800; color: #1e293b; margin: 20px 0; background: #f1f5f9; padding: 15px; border-radius: 20px; }
+        .method-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 25px; }
+        .method-btn { padding: 15px; border-radius: 20px; border: 2px solid #e2e8f0; background: #fff; cursor: pointer; transition: 0.3s; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .method-btn:hover { border-color: var(--primary); transform: translateY(-3px); }
+        .method-btn.active { border-color: var(--primary); background: rgba(255, 46, 99, 0.05); color: var(--primary); }
+        .method-btn i { font-size: 1.5rem; }
+        .btn-confirm { width: 100%; padding: 18px; background: var(--primary); color: white; border: none; border-radius: 18px; font-weight: 800; font-size: 1.1rem; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 15px rgba(255, 46, 99, 0.2); text-transform: uppercase; }
+        .btn-confirm:hover { transform: scale(1.02); filter: brightness(1.1); }
+        .btn-confirm:disabled { opacity: 0.5; cursor: not-allowed; }
+        
+        /* Modal Style for Scanner */
+        #scannerModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); z-index: 1000; align-items: center; justify-content: center; }
+        .scanner-content { background: #fff; padding: 30px; border-radius: 30px; width: 95%; max-width: 400px; text-align: center; position: relative; margin: 0 10px; }
+        .qr-placeholder { background: rgba(255, 46, 99, 0.05); width: 100%; padding: 25px; border-radius: 20px; margin-bottom: 25px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px dashed var(--primary); }
+        .qr-placeholder i { font-size: 4rem; color: var(--primary); margin-bottom: 20px; }
+        .qr-placeholder p { font-size: 0.95rem; color: #1e293b; font-weight: 600; line-height: 1.5; margin: 0; }
+    </style>
+</head>
+<body>
+    <div class="payment-card">
+        <header class="header">
+            <h1 id="itemName">Payment</h1>
+            <p id="partnerName">Partner Store</p>
+        </header>
+
+        <div class="amount-display">₹<span id="finalVal">--</span></div>
+
+        <div class="method-grid">
+            <div class="method-btn active" onclick="selectMethod('gpay', this)">
+                <i class="fab fa-google-pay" style="color:#4285F4"></i> <span>GPay</span>
+            </div>
+            <div class="method-btn" onclick="selectMethod('phonepe', this)">
+                <i class="fas fa-paper-plane" style="color:#6739B7"></i> <span>PhonePe</span>
+            </div>
+            <div class="method-btn" onclick="selectMethod('navi', this)">
+                <i class="fas fa-university" style="color:#FF5722"></i> <span>Navi</span>
+            </div>
+            <div class="method-btn" onclick="selectMethod('paytm', this)">
+                <i class="fas fa-wallet" style="color:#00B9F1"></i> <span>Paytm</span>
+            </div>
+            <div class="method-btn" style="grid-column: span 2;" onclick="selectMethod('cash', this)">
+                <i class="fas fa-money-bill-wave" style="color:#22C55E"></i> <span>Pay with Cash</span>
+            </div>
+        </div>
+
+        <button class="btn-confirm" id="payBtn" onclick="initiatePayment()">Confirm & Proceed</button>
+    </div>
+
+    <!-- Scanner Modal -->
+    <div id="scannerModal">
+        <div class="scanner-content">
+            <h2 id="scannerTitle">Payment in Progress</h2>
+            <div class="qr-placeholder">
+                <i class="fas fa-mobile-alt"></i>
+                <p>We've redirected you to your payment app. Once the transaction is complete, please click the button below.</p>
+            </div>
+            <button class="btn-confirm" style="background:#25D366" onclick="completePayment()">I've Completed the Payment</button>
+            <button style="margin-top:15px; background:none; border:none; color:#64748b; font-weight:700; cursor:pointer;" onclick="closeScanner()">Back to Methods</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBz_Sw2rxsJHE82wwyMinmsLxaLsf8_eik",
+            authDomain: "uges-bc814.firebaseapp.com",
+            projectId: "uges-bc814",
+            storageBucket: "uges-bc814.firebasestorage.app",
+            messagingSenderId: "257287676579",
+            appId: "1:257287676579:web:99647b04bcaacd49a81516"
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const orderId = new URLSearchParams(window.location.search).get('orderId');
+        let selectedMethod = 'gpay';
+        let amount = 0;
+        let orderData = null;
+
+        window.selectMethod = (method, btn) => {
+            selectedMethod = method;
+            document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        };
+
+        async function init() {
+            if(!orderId) return;
+            const snap = await getDoc(doc(db, "product_orders", orderId));
+            if(snap.exists()) {
+                orderData = snap.data();
+                
+                // Add GST
+                const baseAmount = parseFloat(orderData.negotiated_amount || 0);
+                const gst = baseAmount * 0.18;
+                amount = Math.ceil(baseAmount + gst);
+                
+                document.getElementById('itemName').textContent = orderData.itemName;
+                document.getElementById('partnerName').textContent = orderData.partnerName;
+                document.getElementById('finalVal').textContent = amount;
+            }
+        }
+
+        window.initiatePayment = async () => {
+             if (selectedMethod === 'cash') {
+                 completePayment();
+                 return;
+             }
+ 
+             if (!orderData) {
+                 alert("Payment details not fully loaded yet. Please wait a second and try again.");
+                 return;
+             }
+ 
+             if (!amount || amount <= 0) {
+                 alert("Invalid payment amount detected. Please refresh if problem persists.");
+                 return;
+             }
+ 
+             const upiIds = {
+                 phonepe: '7989141037-2@ibl',
+                 navi: '7989141037@naviaxis',
+                 paytm: '7989141037@ptyes',
+                 gpay: 'ujwalborra2224@okaxis'
+             };
+ 
+            const upiId = upiIds[selectedMethod];
+            const formattedAmount = parseFloat(amount).toFixed(2);
+            // Cleaner URI construction for maximum app compatibility
+            const upiUri = `upi://pay?pa=${upiId}&pn=${encodeURIComponent('UGES')}&am=${formattedAmount}&cu=INR&tn=${encodeURIComponent('Payment for ' + (orderData.itemName || 'Product'))}`;
+
+            console.log("UPI Dispatch:", upiUri);
+            
+            // Redirection logic
+            alert(`Opening ${selectedMethod.toUpperCase()} for ₹${formattedAmount}. If the app didn't open, ensure it is installed.`);
+            
+            try {
+                window.location.href = upiUri;
+                
+                // Slight delay before showing modal to allow browser to handle deep link
+                setTimeout(() => {
+                    const modal = document.getElementById('scannerModal');
+                    if(modal) modal.style.display = 'flex';
+                }, 1000);
+            } catch (err) {
+                console.error("Redirection Error:", err);
+                alert("Redirect failed. Manual UPI ID: " + upiId);
+            }
+        };
+
+        window.closeScanner = () => document.getElementById('scannerModal').style.display = 'none';
+
+        window.completePayment = async () => {
+             // 1. WhatsApp to Admin for Screenshot & Update
+             const adminPhone = "9346686110";
+             const statusUpdateLink = `${window.location.origin}/admin-payment-status.html?orderId=${orderId}`;
+             const message = `*UGES PRODUCT PAYMENT*\n\nOrder ID: ${orderId}\nItem: ${orderData.itemName}\nPartner: ${orderData.partnerName}\nAmount Paid: ₹${amount}\nMethod: ${selectedMethod.toUpperCase()}\n\n*Action Required:*\n1. Please send the payment screenshot for confirmation.\n2. Admin Link to update status:\n${statusUpdateLink}`;
+             
+             await updateDoc(doc(db, "product_orders", orderId), { 
+                status: 'payment_submitted', 
+                payment_method: selectedMethod,
+                payment_timestamp: Date.now() 
+             });
+
+             window.open(`https://wa.me/${adminPhone}?text=${encodeURIComponent(message)}`, '_blank');
+             alert("Thank you! Please send your payment screenshot to the WhatsApp chat. Redirecting...");
+             window.location.href = 'home.html';
+        };
+
+        init();
+    </script>
+</body>
+</html>

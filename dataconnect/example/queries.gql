@@ -1,0 +1,55 @@
+query AllFeedbackItems @auth(level: USER, insecureReason: "This operation is safe to expose to all logged in users.") {
+  feedbackItems {
+    id
+    title
+    description
+    category
+    status
+    createdAt
+    updatedAt
+    user {
+      id
+      username
+      email
+    }
+    service {
+      id
+      name
+    }
+    assignedToUser {
+      id
+      username
+    }
+  }
+}
+
+query MyFeedbackItems @auth(level: USER) {
+  feedbackItems(where: {userId: {eq_expr: "auth.uid"}}) {
+    id
+    title
+    status
+    createdAt
+  }
+}
+
+mutation CreateFeedbackItem($title: String!, $description: String!, $category: String!, $serviceId: UUID!) @auth(level: USER) {
+  feedbackItem_insert(data: {
+    title: $title,
+    description: $description,
+    category: $category,
+    status: "New",
+    serviceId: $serviceId,
+    userId_expr: "auth.uid"
+  }) {
+    id
+  }
+}
+
+mutation UpdateFeedbackItemStatus($id: UUID!, $status: String!) @auth(level: USER) {
+  feedbackItem_update(key: {id: $id}, data: {
+    status: $status,
+    updatedAt_expr: "request.time"
+  }) {
+    id
+  }
+}

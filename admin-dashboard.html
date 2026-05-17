@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Oversight Control Panel | UGES Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <style>
+        /* Small fixes not in main css */
+        .hidden { display: none !important; }
+        .view-section { animation: fadeIn 0.4s ease; }
+        .theme-white { --bg: #f8fafc; --white: #ffffff; --text: #334155; }
+        .theme-dark { --bg: #0f172a; --white: #1e293b; --text: #f8fafc; }
+    </style>
+</head>
+<body id="adminBody" class="white-theme">
+
+    <!-- Premium Navbar -->
+    <nav class="admin-nav">
+        <div class="nav-left">
+            <img src="assets/logo.png" alt="UGES">
+            <h1 id="navTitle" data-lang="admin_title">UGES ADMINISTRATION</h1>
+        </div>
+        <div class="nav-right">
+            <div class="dropdown">
+                <button class="dropbtn" style="padding: 5px; display: flex; align-items: center; gap: 10px;">
+                    <img id="navAdminPhoto" src="https://via.placeholder.com/35" alt="U" style="width:35px; height:35px; border-radius:50%; object-fit:cover; border:2px solid var(--accent);">
+                    <i class="fas fa-chevron-down" style="font-size: 0.8rem;"></i>
+                </button>
+                <div class="dropdown-content">
+                    <div id="profileBtn"><i class="fas fa-user-circle"></i> <span data-lang="nav_profile">Profile</span></div>
+                    <div id="settingsBtn"><i class="fas fa-cog"></i> <span data-lang="nav_settings">Settings</span></div>
+                    <div id="logoutBtn" style="color: var(--danger); border-top: 1px solid #f1f5f9;"><i class="fas fa-sign-out-alt"></i> <span data-lang="nav_logout">Logout</span></div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Dashboard View -->
+    <main id="mainView" class="dashboard-container view-section">
+        
+        <!-- Grid of 4 Containers -->
+        <div class="stat-grid">
+            <!-- Customers Container -->
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                <h3 id="statCustTitle" data-lang="admin_cust">Customers</h3>
+                <p id="statCustSub" data-lang="admin_cust_sub">Registered site users</p>
+                <button class="btn-explore" data-lang="admin_explore" onclick="showView('customers')">Explore Customers</button>
+            </div>
+
+            <!-- Engineers Container -->
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-tools"></i></div>
+                <h3 id="statEngTitle" data-lang="admin_eng">Engineers</h3>
+                <p id="statEngSub" data-lang="admin_eng_sub">Verified service providers</p>
+                <button class="btn-explore" data-lang="admin_explore" onclick="showView('engineers')">Explore Engineers</button>
+            </div>
+
+            <!-- Partners Container -->
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-handshake"></i></div>
+                <h3 id="statPartTitle" data-lang="admin_part">Business Partners</h3>
+                <p id="statPartSub" data-lang="admin_part_sub">Suppliers & Dealers</p>
+                <button class="btn-explore" data-lang="admin_explore" onclick="showView('partners')">Explore Partners</button>
+            </div>
+
+            <!-- Co-workers Container -->
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-user-tie"></i></div>
+                <h3 id="statStaffTitle" data-lang="admin_staff">Co-workers</h3>
+                <p id="statStaffSub" data-lang="admin_staff_sub">Admins, Managers, Accountants</p>
+                <button class="btn-explore" data-lang="admin_explore" onclick="showView('coworkers')">Explore Co-workers</button>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div style="font-weight: 700; font-size: 1.1rem;"><i class="fas fa-filter" style="color: var(--accent);"></i> <span data-lang="admin_activity">Activity Insight</span></div>
+            <div class="filter-controls">
+                <select id="activityFilter" class="filter-select">
+                    <option value="all" data-lang="all">All Personnel</option>
+                    <option value="active" data-lang="admin_active_filter">Active Persons</option>
+                    <option value="inactive" data-lang="admin_inactive_filter">Non-Active Persons</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Active Orders Floater -->
+        <div class="orders-float">
+            <div class="orders-header">
+                <h2 style="font-weight: 800; color: var(--primary);"><i class="fas fa-shopping-cart" style="color: var(--accent);"></i> <span data-lang="admin_live_feed">Live Order Feed</span></h2>
+                <div class="live-badge">REAL-TIME MONITORING</div>
+            </div>
+            <div id="orderFeed" class="order-items">
+                <!-- Orders will update every second via JS -->
+                <div style="text-align:center; padding: 2rem; color: var(--text-light);">Connecting to live order stream...</div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Detailed List View (Dynamic) -->
+    <main id="listView" class="dashboard-container view-section hidden">
+        <div style="margin-bottom: 2rem; display: flex; align-items: center; gap: 15px;">
+            <button class="btn-explore" onclick="showView('main')" style="padding: 8px 20px; background: #e2e8f0; color: var(--primary);"><i class="fas fa-arrow-left"></i> Back</button>
+            <h2 id="listTitle" style="font-weight: 800; font-size: 1.8rem; color: var(--primary);">User Directory</h2>
+        </div>
+
+        <div class="data-table-container">
+            <table class="data-table">
+                <thead id="tableHead">
+                    <!-- Dynamic Headers -->
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Dynamic Content -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <!-- Profile Modal -->
+    <div id="profileOverlay" class="overlay">
+        <div class="modal">
+            <span class="close-modal" onclick="closeOverlay('profileOverlay')">&times;</span>
+            <div style="display: flex; gap: 30px; align-items: start;">
+                <img id="adminPhoto" src="https://via.placeholder.com/150" alt="Admin" style="width: 150px; height: 150px; border-radius: 20px; object-fit: cover;">
+                <div>
+                    <h2 id="adminName" style="font-size: 2rem; margin-bottom: 5px;">Admin Name</h2>
+                    <p id="adminRole" style="color: var(--accent); font-weight: 700; margin-bottom: 20px;">SYSTEM ADMINISTRATOR</p>
+                    <div id="adminDetails" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                        <!-- Injected -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsOverlay" class="overlay">
+        <div class="modal" style="max-width: 500px;">
+            <span class="close-modal" onclick="closeOverlay('settingsOverlay')">&times;</span>
+            <h2 style="margin-bottom: 1.5rem;"><i class="fas fa-sliders-h"></i> System Settings</h2>
+            
+            <div style="margin-bottom: 2rem;">
+                <label style="display: block; font-weight: 700; margin-bottom: 10px;">Visual Theme</label>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                    <button class="filter-select" onclick="setTheme('white')">Light</button>
+                    <button class="filter-select" onclick="setTheme('dark')">Dark</button>
+                    <button class="filter-select" onclick="setTheme('default')">Default</button>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 2rem;">
+                <label style="display: block; font-weight: 700; margin-bottom: 10px;">Language Preference</label>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                    <button class="filter-select" onclick="setLanguage('en')">English</button>
+                    <button class="filter-select" onclick="setLanguage('hi')">Hindi</button>
+                    <button class="filter-select" onclick="setLanguage('te')">Telugu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Footer -->
+    <footer class="admin-footer">
+        <div style="max-width: 1400px; margin: 0 auto;">
+            <p>&copy; 2026 UJWAL GLOBAL ENGINEERING SERVICES (UGES). Strategic Management Dashboard.</p>
+        </div>
+    </footer>
+
+    <div id="notificationArea" class="notification-container" style="position: fixed; bottom: 20px; right: 20px; z-index: 9999;"></div>
+
+    <!-- Personnel ID Card Modal -->
+    <div class="id-modal-overlay" id="adminIdModalOverlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); backdrop-filter:blur(10px); z-index:9999; justify-content:center; align-items:center;">
+        <div class="id-card-container" style="background:white; width:340px; border-radius:16px; overflow:hidden; box-shadow:0 15px 40px rgba(0,0,0,0.4); text-align:center; position:relative;">
+            <span class="close-modal" style="right:15px; top:10px; color:white; z-index:10; cursor:pointer;" onclick="document.getElementById('adminIdModalOverlay').style.display='none'">&times;</span>
+            <div class="id-card-header" style="background:linear-gradient(135deg, #1e3799, #1e3799); color:white; padding:25px 15px 45px; text-transform:uppercase; font-size:0.9rem; font-weight:700; letter-spacing:1px; position:relative;">
+                Ujwal Global Engineering Services
+                <div class="id-card-logo-container" style="position:absolute; top:100%; left:50%; transform:translate(-50%, -50%); width:70px; height:70px; background:white; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 10px rgba(0,0,0,0.1); border:3px solid white;">
+                    <img src="assets/logo.png" class="id-card-logo" alt="Logo" style="width:50px;">
+                </div>
+            </div>
+            <div class="id-card-content-body" style="padding: 45px 20px 25px;">
+                <img src="https://via.placeholder.com/150" class="id-card-photo" id="adminIdPhotoPreview" alt="Profile" style="width:110px; height:110px; object-fit:cover; border-radius:12px; margin: 0 auto 15px; display:block;">
+                <div class="id-card-name" id="adminIdNamePreview" style="font-size:1.4rem; font-weight:700; color:#334155;">-</div>
+                <div class="id-card-role" id="adminIdRolePreview" style="color:#FF2E63; font-weight:600; text-transform:uppercase; font-size:0.95rem; margin-bottom:15px;">-</div>
+                <div class="id-card-id" id="adminIdNumPreview" style="background:#f1f5f9; padding:6px 15px; border-radius:8px; font-weight:600; letter-spacing:1px; color:#334155;">ID: 000000</div>
+                <p style="font-size: 0.8rem; color:#94a3b8; margin-top: 10px;">Verified Command Personnel</p>
+                <button class="btn-explore" style="margin-top:20px; width:100%;" onclick="document.getElementById('adminIdModalOverlay').style.display='none'">Close Card</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/i18n.js"></script>
+    <script type="module" src="js/admin-dashboard.js"></script>
+    <script>
+        // Simple View Toggling in Global Scope for inline onclick
+        function showView(view) {
+            const main = document.getElementById('mainView');
+            const list = document.getElementById('listView');
+            if(view === 'main') {
+                list.classList.add('hidden');
+                main.classList.remove('hidden');
+            } else {
+                main.classList.add('hidden');
+                list.classList.remove('hidden');
+            }
+            // Trigger customized data load via CustomEvent for admin-dashboard.js
+            window.dispatchEvent(new CustomEvent('nav-view', { detail: view }));
+        }
+
+        function closeOverlay(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        // Expose functions for buttons
+        window.setTheme = (t) => window.dispatchEvent(new CustomEvent('set-theme', { detail: t }));
+        window.setLanguage = (l) => window.dispatchEvent(new CustomEvent('set-lang', { detail: l }));
+    </script>
+</body>
+</html>

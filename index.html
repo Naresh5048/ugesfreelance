@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>UGES | Elite Engineering Gateway</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100;200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary: #FF2E63;
+            --blue: #3498db;
+            --gold: #FFB347;
+            --dark: #0f172a;
+            --white: #ffffff;
+            --bg-light: #f8fafc;
+            --border: rgba(0, 0, 0, 0.06);
+            --text-main: #1e293b;
+            --text-dim: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100%;
+            overflow-x: hidden;
+            background-color: var(--white);
+            color: var(--text-main);
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            perspective: 2000px;
+            padding: 60px 0;
+        }
+
+        /* --- SOPHISTICATED WHITE BACKGROUND --- */
+        .visual-universe {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+            background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+        }
+
+        /* Subtle Rotating Mesh (Very Light) */
+        .mesh-grid {
+            position: absolute;
+            width: 250%;
+            height: 250%;
+            top: -75%;
+            left: -75%;
+            background-image: 
+                linear-gradient(rgba(0, 0, 0, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 0, 0, 0.02) 1px, transparent 1px);
+            background-size: 80px 80px;
+            transform: rotateX(60deg) rotateZ(20deg);
+            animation: gridMove 30s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: rotateX(60deg) rotateZ(20deg) translateY(0); }
+            100% { transform: rotateX(60deg) rotateZ(20deg) translateY(80px); }
+        }
+
+        /* Soft Pastel Glow Orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(140px);
+            opacity: 0.12;
+            z-index: 1;
+            animation: orbFloat 20s infinite alternate ease-in-out;
+        }
+
+        .orb-1 { width: 50vw; height: 50vw; background: var(--primary); top: -15%; left: -10%; }
+        .orb-2 { width: 45vw; height: 45vw; background: var(--blue); bottom: -10%; right: -5%; animation-delay: -5s; }
+        .orb-3 { width: 30vw; height: 30vw; background: var(--gold); top: 40%; left: 40%; opacity: 0.06; animation-delay: -10s; }
+
+        @keyframes orbFloat {
+            0% { transform: translate(0, 0) scale(1.1); }
+            100% { transform: translate(100px, 50px) scale(1.3); }
+        }
+
+        /* --- CONTENT LAYER --- */
+        .portal-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 1300px;
+            padding: 40px 5%;
+            text-align: center;
+        }
+
+        /* Modern Branding */
+        .branding {
+            margin-bottom: 50px;
+            animation: fadeInDown 1s cubic-bezier(0.23, 1, 0.32, 1) both;
+        }
+
+        .logo-main {
+            width: 130px;
+            height: 130px;
+            border-radius: 20px;
+            background: #ffffff;
+            padding: 10px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            box-shadow: 
+                0 10px 40px rgba(0, 0, 0, 0.04),
+                0 0 1px rgba(0, 0, 0, 0.1);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            object-fit: contain;
+        }
+
+        .logo-main:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 20px 60px rgba(255, 46, 99, 0.15);
+            border-color: var(--primary);
+        }
+
+        .brand-text {
+            font-size: 3.8rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: var(--dark);
+            text-transform: uppercase;
+        }
+
+        .tagline {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 12px;
+            color: var(--text-dim);
+            font-weight: 300;
+            margin-top: 8px;
+        }
+
+                /* --- SELECTION CARDS (PREMIUM THEME) --- */
+        .selection-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            margin-top: 40px;
+            perspective: 1000px;
+        }
+
+        .selection-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 30px;
+            padding: 50px 35px;
+            text-decoration: none;
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 320px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.05);
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease, border-color 0.4s ease;
+            transform: translateZ(0);
+            animation: fadeInUp 0.8s cubic-bezier(0.165, 0.84, 0.44, 1) both;
+        }
+
+        .selection-card::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: linear-gradient(var(--shineAngle, 90deg), rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.8) 30%, rgba(255, 255, 255, 0) 65%);
+            opacity: 0;
+            transform: translateX(-100%) rotate(0.0001deg);
+            transition: opacity 0.3s ease, transform 0.8s cubic-bezier(.2,.8,.2,1);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .selection-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--pattern, none);
+            opacity: var(--patternOpacity, 0.15);
+            transform: translateZ(0);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .selection-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.12);
+            border-color: var(--c1, var(--primary));
+        }
+
+        .selection-card:hover::before {
+            opacity: 1;
+            transform: translateX(100%) rotate(0.0001deg);
+        }
+
+        /* Per-card themes adapted for white background */
+        .card--client {
+            --c1: #22c55e; /* emerald */
+            --shineAngle: 110deg;
+            background: 
+                radial-gradient(400px at 30% 0%, rgba(34,197,94,0.12) 0%, rgba(34,197,94,0) 70%),
+                rgba(255, 255, 255, 0.85);
+        }
+        .card--client::after {
+            --patternOpacity: 0.12;
+            --pattern: repeating-linear-gradient(135deg, rgba(34,197,94,0.1) 0 6px, transparent 6px 16px);
+        }
+
+        .card--expert {
+            --c1: #3b82f6; /* blue */
+            --shineAngle: 70deg;
+            background: 
+                radial-gradient(400px at 10% 5%, rgba(59,130,246,0.12) 0%, rgba(59,130,246,0) 70%),
+                rgba(255, 255, 255, 0.85);
+        }
+        .card--expert::after {
+            --patternOpacity: 0.1;
+            --pattern: repeating-linear-gradient(45deg, rgba(59,130,246,0.1) 0 2px, transparent 2px 12px);
+        }
+
+        .card--partner {
+            --c1: #ef4444; /* red */
+            --shineAngle: 120deg;
+            background: 
+                radial-gradient(400px at 10% 10%, rgba(239,68,68,0.1) 0%, rgba(239,68,68,0) 70%),
+                rgba(255, 255, 255, 0.85);
+        }
+        .card--partner::after {
+            --patternOpacity: 0.08;
+            --pattern: repeating-linear-gradient(0deg, rgba(239,68,68,0.1) 0 1px, transparent 1px 14px);
+        }
+
+        .card--admin {
+            --c1: #f59e0b; /* amber */
+            --shineAngle: 95deg;
+            background: 
+                radial-gradient(400px at 25% 0%, rgba(245,158,11,0.12) 0%, rgba(245,158,11,0) 70%),
+                rgba(255, 255, 255, 0.85);
+        }
+        .card--admin::after {
+            --patternOpacity: 0.1;
+            --pattern: radial-gradient(circle at 20% 20%, rgba(245,158,11,0.15) 0 2px, transparent 3px 55px);
+            animation: bubbleDrift 10s ease-in-out infinite;
+        }
+
+        @keyframes bubbleDrift {
+            0% { transform: translate3d(0,0,0) scale(1); }
+            50% { transform: translate3d(15px,-15px,0) scale(1.05); }
+            100% { transform: translate3d(0,0,0) scale(1); }
+        }
+
+        .icon-circle {
+            width: 100px;
+            height: 100px;
+            background: #f8fafc;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 3;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+        }
+
+        .selection-card:hover .icon-circle {
+            transform: rotate(10deg) scale(1.15);
+            background: var(--c1, var(--primary));
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        .selection-card h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            letter-spacing: -0.5px;
+            position: relative;
+            z-index: 3;
+            color: var(--dark);
+        }
+
+        .selection-card p {
+            font-size: 1rem;
+            color: var(--text-dim);
+            line-height: 1.6;
+            font-weight: 400;
+            position: relative;
+            z-index: 3;
+        }
+
+        /* --- MOBILE ADAPTATION --- */
+        @media (max-width: 900px) {
+            body { overflow-y: auto; justify-content: flex-start; padding-top: 40px; }
+            .selection-grid { grid-template-columns: 1fr; gap: 15px; }
+            .selection-card { 
+                flex-direction: row; 
+                padding: 30px 25px; 
+                text-align: left; 
+                justify-content: flex-start;
+                gap: 20px;
+                border-radius: 24px;
+                min-height: auto;
+            }
+            .icon-circle { width: 65px; height: 65px; font-size: 1.8rem; margin-bottom: 0; border-radius: 20px; flex-shrink: 0; }
+            .selection-card h2 { font-size: 1.4rem; margin-bottom: 5px; }
+            .selection-card p { font-size: 0.9rem; }
+            .brand-text { font-size: 2.8rem; }
+            .tagline { font-size: 0.8rem; letter-spacing: 6px; }
+            .portal-wrapper { padding: 40px 15px; }
+            .selection-card:hover { transform: translateY(-5px); }
+        }
+
+        /* High-End Footer */
+        .footer {
+            margin-top: 50px;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+            opacity: 0.7;
+            text-transform: uppercase;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .icons8-img { width: 64px; height: 64px; vertical-align: middle; object-fit: contain; z-index: 3; position: relative; }
+        .icon-circle .icons8-img { width: 44px; height: 44px; }
+        /* --- Global Professional Footer --- */
+        footer {
+            width: 100%;
+            background: #ffffff;
+            padding: 60px 5% 30px;
+            margin-top: 60px;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+            color: #1e293b;
+            text-align: left;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: 1.5fr 1.2fr 1fr;
+            gap: 4rem;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .footer-section h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: #0f172a;
+            position: relative;
+        }
+
+        .footer-section h3::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 30px;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+
+        .footer-brand .footer-logo-text {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .footer-brand .footer-logo-text img {
+            height: 40px;
+            border-radius: 8px;
+        }
+
+        .footer-brand p {
+            color: #64748b;
+            line-height: 1.7;
+            font-size: 1rem;
+            max-width: 350px;
+        }
+
+        .footer-contact p {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 18px;
+            color: #64748b;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .footer-contact p i {
+            color: var(--primary);
+            font-size: 1.1rem;
+            margin-top: 3px;
+        }
+
+        .footer-contact a {
+            color: inherit;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-contact a:hover {
+            color: var(--primary);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .social-links a {
+            width: 45px;
+            height: 45px;
+            background: #f1f5f9;
+            color: #1e293b;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-decoration: none;
+        }
+
+        .social-links a:hover {
+            background: var(--primary);
+            color: #ffffff;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(255, 46, 99, 0.2);
+        }
+
+        .footer-bottom {
+            margin-top: 50px;
+            padding-top: 25px;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+
+        .footer-bottom p {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        @media (max-width: 1024px) {
+            .footer-content {
+                grid-template-columns: 1fr 1fr;
+                gap: 3rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .footer {
+                padding: 40px 5% 30px;
+            }
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 2.5rem;
+            }
+            .footer-brand p {
+                max-width: none;
+            }
+        }
+
+        /* High-End Footer */
+        .footer {
+            margin-top: 50px;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+            opacity: 0.7;
+            text-transform: uppercase;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+            .btn-action i { margin-left: 8px; transition: transform 0.3s; }
+            .btn-action:hover i { transform: translateX(5px); }
+            
+            /* Icons8 Fluency Style */
+            .icons8-img { width: 64px; height: 64px; vertical-align: middle; object-fit: contain; }
+            .icon-circle .icons8-img { width: 44px; height: 44px; }
+    </style>
+</head>
+<body>
+    <div class="visual-universe">
+        <div class="mesh-grid"></div>
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <div class="portal-wrapper">
+        <header class="branding" onclick="window.location.href='home.html?view=about'" style="cursor: pointer;">
+            <img src="assets/logo.png" alt="UGES Logo" class="logo-main">
+            <h1 class="brand-text">UGES</h1>
+            <p class="tagline">Bridging user and engineering</p>
+        </header>
+
+        <div class="selection-grid">
+            <!-- Customer Portal -->
+            <a href="home.html" class="selection-card card--client">
+                <div class="icon-circle">
+                    <img src="https://img.icons8.com/color/96/diamond.png" class="icons8-img" alt="Experience">
+                </div>
+                <div>
+                    <h2>Customer</h2>
+                    <p>Access our premium world-class engineering and management assets.</p>
+                </div>
+            </a>
+
+            <!-- Expert Panel (Engineer) -->
+            <div class="selection-card card--expert" style="cursor: pointer;" onclick="selectRole('engineer')">
+                <div class="icon-circle">
+                    <img src="https://img.icons8.com/fluency/96/processor.png" class="icons8-img" alt="Access">
+                </div>
+                <div>
+                    <h2>Engineer Registration</h2>
+                    <p>Exclusive technical panel for registered UGES technical specialists.</p>
+                </div>
+            </div>
+
+            <!-- Partners & Suppliers Portal -->
+            <div class="selection-card card--partner" style="cursor: pointer;" onclick="selectRole('supplier')">
+                <div class="icon-circle">
+                    <img src="https://img.icons8.com/fluency/96/handshake.png" class="icons8-img" alt="Partners">
+                </div>
+                <div>
+                    <h2>Partners & Suppliers</h2>
+                    <p>Collaborative gateway for Business Partners, Material Suppliers, and Equipment Dealers.</p>
+                </div>
+            </div>
+
+
+            <!-- Authority Control (Admin) -->
+            <div class="selection-card card--admin" style="cursor: pointer;" onclick="selectRole('admin')">
+                <div class="icon-circle">
+                    <img src="https://img.icons8.com/fluency/96/checked-user-male.png" class="icons8-img" alt="Hub">
+                </div>
+                <div>
+                    <h2>Authority Hub</h2>
+                    <p>Strategic command center for corporate-level operational oversight.</p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-content">
+                <div class="footer-section footer-brand">
+                    <div class="footer-logo-text">
+                        <img src="assets/logo.png" alt="UGES">
+                        <span style="font-size: 1.6rem; font-weight: 800; background: linear-gradient(135deg, #FF2E63, #FFD369); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">UGES</span>
+                    </div>
+                    <p>PRECISION. SCALABILITY. EXCELLENCE. Bridging the gap between users and world-class engineering.</p>
+                </div>
+                
+                <div class="footer-section footer-contact">
+                    <h3>Contact Us</h3>
+                    <p style="color:#64748b; margin-top:10px;"><i class="fas fa-envelope" style="color:#FF2E63;"></i> <a href="mailto:uges24.7customerssupport@gmail.com" style="color:inherit; text-decoration:none;">uges24.7customerssupport@gmail.com</a></p>
+                    <p style="color:#64748b; margin-top:10px;"><i class="fas fa-map-marker-alt" style="color:#FF2E63;"></i> 1-28, Keerthirayuni Gudem, Chandrala, Mylavaram, Krishna District – 521230, Andhra Pradesh, India</p>
+                </div>
+                
+                <div class="footer-section footer-social">
+                    <h3>Follow Us</h3>
+                    <div class="social-links">
+                        <a href="https://www.facebook.com/share/1bjsV27gtU/" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                        <a href="https://x.com/ujwal24883" target="_blank"><i class="fab fa-x-twitter"></i></a>
+                        <a href="https://www.instagram.com/uges.2224?utm_source=qr&igsh=bXQybTF4bmMzMThs" target="_blank"><i class="fab fa-instagram"></i></a>
+                        <a href="https://www.linkedin.com/in/ujwal-borra-257131317?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" target="_blank"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="https://youtube.com/@uges.2224?si=MRIBSp_SHrb0wROQ" target="_blank" title="YouTube"><i class="fab fa-youtube"></i></a>
+                        <a href="https://wa.me/919346686110" target="_blank" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 UJWAL GLOBAL ENGINEERING SERVICES. All rights reserved.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Confetti Party Effect -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <script>
+        window.addEventListener('load', () => {
+            const duration = 4 * 1000;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 45, spread: 360, ticks: 100, zIndex: 9999, colors: ['#FF2E63', '#3498db', '#FFB347', '#ffffff'] };
+
+            function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            const interval = setInterval(() => {
+                const timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                const particleCount = 60 * (timeLeft / duration);
+                
+                // Blast from left
+                confetti({
+                    ...defaults,
+                    particleCount,
+                    origin: { x: randomInRange(0.1, 0.2), y: Math.random() - 0.2 },
+                    angle: randomInRange(55, 125)
+                });
+                
+                // Blast from right
+                confetti({
+                    ...defaults,
+                    particleCount,
+                    origin: { x: randomInRange(0.8, 0.9), y: Math.random() - 0.2 },
+                    angle: randomInRange(55, 125)
+                });
+            }, 250);
+
+            // Initial massive blast
+            const schoolPride = (angle, originX) => {
+                confetti({
+                    particleCount: 150,
+                    angle: angle,
+                    spread: 70,
+                    origin: { x: originX, y: 0.8 },
+                    colors: ['#FF2E63', '#3498db', '#FFB347'],
+                    ticks: 200
+                });
+            };
+            schoolPride(60, 0);
+            schoolPride(120, 1);
+        });
+
+        function selectRole(role) {
+            if (role === 'admin') {
+                const code = prompt("🚨 UGES SECURITY VERIFICATION\nEnter Command Access Code to unlock Authority Hub:");
+                if (code !== 'uges@123') {
+                    alert("⚠️ UNAUTHORIZED ACCESS ATTEMPT!\nSecurity protocol activated. Please enter valid company-issued access code.");
+                    return;
+                }
+            }
+            sessionStorage.setItem('selected_login_role', role);
+            window.location.href = 'main-login.html';
+        }
+
+        // Spotlight Effect for Cards
+        document.querySelectorAll('.selection-card').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                const x = ((e.clientX - rect.left) / rect.width) * 100;
+                const y = ((e.clientY - rect.top) / rect.height) * 100;
+                card.style.setProperty('--x', `${x}%`);
+                card.style.setProperty('--y', `${y}%`);
+            });
+        });
+    </script>
+</body>
+</html>

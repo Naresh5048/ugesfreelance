@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Status Update | UGES Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #FF2E63; --blue: #3498db; --green: #22c55e; --dark: #0f172a; --bg: #f8fafc; }
+        body { font-family: 'Outfit', sans-serif; background: var(--bg); display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 20px; }
+        .card { background: #fff; padding: 40px; border-radius: 35px; box-shadow: 0 30px 60px rgba(0,0,0,0.12); width: 100%; max-width: 480px; text-align: center; }
+        #auth, #main { display: none; }
+        h1 { font-size: 1.8rem; margin-bottom: 25px; color: var(--dark); font-weight: 800; }
+        input[type="password"] { width: 100%; padding: 18px; border-radius: 18px; border: 1.5px solid #e2e8f0; margin-bottom: 20px; font-size: 1.1rem; box-sizing: border-box; outline: none; }
+        input:focus { border-color: var(--primary); }
+        .btn { width: 100%; padding: 18px; background: var(--primary); color: #fff; border: none; border-radius: 18px; font-weight: 800; cursor: pointer; transition: 0.3s; font-size: 1rem; }
+        .btn:hover { transform: scale(1.02); filter: brightness(1.1); }
+        
+        .order-summary { background: #f1f5f9; padding: 25px; border-radius: 25px; text-align: left; margin-bottom: 30px; }
+        .order-summary h2 { margin: 0 0 15px; color: var(--primary); font-size: 1.3rem; }
+        .order-summary p { margin: 8px 0; color: #475569; font-size: 0.95rem; font-weight: 600; }
+        
+        .status-options { display: flex; flex-direction: column; gap: 15px; margin-bottom: 30px; }
+        .option-card { display: flex; align-items: center; gap: 15px; padding: 20px; border: 2px solid #f1f5f9; border-radius: 20px; cursor: pointer; transition: 0.3s; position: relative; }
+        .option-card:hover { border-color: var(--primary); }
+        .option-card input { display: none; }
+        .option-card.selected { border-color: var(--primary); background: rgba(255, 46, 99, 0.04); }
+        .indicator { width: 20px; height: 20px; border: 2.5px solid #e2e8f0; border-radius: 50%; position: relative; }
+        .selected .indicator { border-color: var(--primary); }
+        .selected .indicator::after { content: ''; position: absolute; inset: 4px; background: var(--primary); border-radius: 50%; }
+        .option-text h4 { margin: 0; font-size: 1.1rem; }
+        .option-text p { margin: 3px 0 0; color: #64748b; font-size: 0.85rem; }
+
+        #toast { position: fixed; top: 20px; padding: 15px 30px; border-radius: 15px; color: #fff; font-weight: 700; transform: translateY(-100px); transition: 0.5s; z-index: 2000; }
+        #toast.visible { transform: translateY(0); }
+    </style>
+</head>
+<body>
+    <div id="toast">Update successful!</div>
+    <div class="card">
+        <div id="loader"><i class="fas fa-circle-notch fa-spin fa-3x" style="color:var(--primary)"></i></div>
+
+        <div id="auth">
+            <h1>Admin Verification</h1>
+            <p style="color:#64748b; margin-bottom:20px;">Protecting UGES financial integrity</p>
+            <input type="password" id="pass" placeholder="Administrative Code">
+            <button class="btn" onclick="checkAuth()">Verify Security</button>
+        </div>
+
+        <div id="main">
+            <h1>Payment Audit</h1>
+            <div class="order-summary" id="summary">
+                <h2 id="summaryItem">Item Name</h2>
+                <p id="summaryCust">Customer: --</p>
+                <p id="summaryPartner">Partner: --</p>
+                <p id="summaryAmt" style="color:var(--primary); font-size: 1.2rem; margin-top: 15px;">Amount: ₹0</p>
+            </div>
+
+            <div class="status-options">
+                <div class="option-card" id="optDone" onclick="selectStatus('completed')">
+                    <div class="indicator"></div>
+                    <div class="option-text">
+                        <h4>Payment Completed</h4>
+                        <p>Screenshot verified, funds confirmed.</p>
+                    </div>
+                    <input type="radio" name="paymentStatus" value="completed" id="radioDone">
+                </div>
+                <div class="option-card" id="optWait" onclick="selectStatus('pending')">
+                    <div class="indicator"></div>
+                    <div class="option-text">
+                        <h4>Payment Pending</h4>
+                        <p>Funds not received or screenshot missing.</p>
+                    </div>
+                    <input type="radio" name="paymentStatus" value="pending" id="radioWait">
+                </div>
+            </div>
+
+            <button class="btn" id="submitBtn" onclick="updateStatus()">Submit Final Report</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, updateDoc, collection, setDoc } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBz_Sw2rxsJHE82wwyMinmsLxaLsf8_eik",
+            authDomain: "uges-bc814.firebaseapp.com",
+            projectId: "uges-bc814",
+            storageBucket: "uges-bc814.firebasestorage.app",
+            messagingSenderId: "257287676579",
+            appId: "1:257287676579:web:99647b04bcaacd49a81516"
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const orderId = new URLSearchParams(window.location.search).get('orderId');
+        let selectedStatus = '';
+        let orderData = null;
+
+        window.checkAuth = () => {
+             if(document.getElementById('pass').value === 'uges@123') {
+                document.getElementById('auth').style.display = 'none';
+                document.getElementById('main').style.display = 'block';
+             } else alert("Invalid Code");
+        };
+
+        window.selectStatus = (status) => {
+            selectedStatus = status;
+            const optDone = document.getElementById('optDone');
+            const optWait = document.getElementById('optWait');
+            optDone.classList.remove('selected');
+            optWait.classList.remove('selected');
+            if(status === 'completed') optDone.classList.add('selected');
+            else optWait.classList.add('selected');
+        }
+
+        async function init() {
+            if(!orderId) return;
+            const snap = await getDoc(doc(db, "product_orders", orderId));
+            if(snap.exists()) {
+                orderData = snap.data();
+                document.getElementById('summaryItem').textContent = orderData.itemName;
+                document.getElementById('summaryCust').textContent = `Customer: ${orderData.customerName}`;
+                document.getElementById('summaryPartner').textContent = `Partner: ${orderData.partnerName}`;
+                document.getElementById('summaryAmt').textContent = `Amount: ₹${orderData.negotiated_amount}`;
+                document.getElementById('loader').style.display = 'none';
+                document.getElementById('auth').style.display = 'block';
+            }
+        }
+
+        window.updateStatus = async () => {
+            if(!selectedStatus) return alert("Select a status");
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true; btn.innerText = "Syncing Records...";
+
+            try {
+                // 1. Update global order
+                const finalStatus = selectedStatus === 'completed' ? 'payment_completed' : 'payment_pending';
+                await updateDoc(doc(db, "product_orders", orderId), { 
+                    status: finalStatus,
+                    payment_status: selectedStatus 
+                });
+
+                // 2. Update Customer History
+                if(orderData.customerEmail) {
+                    const custHistoryRef = doc(collection(db, "customers", orderData.customerEmail, "history"));
+                    await setDoc(custHistoryRef, {
+                        ...orderData,
+                        status: finalStatus,
+                        payment_status: selectedStatus,
+                        finalized_at: Date.now()
+                    });
+                }
+
+                // 3. Update Partner History
+                const partnerHistoryRef = doc(collection(db, "suppliers", orderData.partnerId, "history"), orderId);
+                await updateDoc(partnerHistoryRef, {
+                    status: finalStatus,
+                    payment_status: selectedStatus,
+                    finalized_at: Date.now()
+                });
+
+                const t = document.getElementById('toast');
+                t.style.background = (selectedStatus === 'completed' ? '#22c55e' : '#f59e0b');
+                t.classList.add('visible');
+                btn.innerText = "System Updated";
+                
+                setTimeout(() => window.close(), 2000);
+            } catch(e) { 
+                console.error(e);
+                alert("Error updating records."); 
+                btn.disabled = false;
+            }
+        };
+
+        init();
+    </script>
+</body>
+</html>

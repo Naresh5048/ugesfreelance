@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UGES | Elevate Your World</title>
+    <!-- Versioning CSS to bypass browser cache -->
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="landing-body">
+
+    <!-- Abstract Glow Effects -->
+    <div class="glow-orb"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-left" onclick="openAboutView(event)" style="cursor: pointer;">
+            <img src="assets/logo.png" alt="UGES Logo" class="nav-logo">
+            <span class="nav-title">UGES</span>
+        </div>
+        
+        <div class="nav-center desktop-search desktop-exclusive-search">
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="globalSearch" data-lang="search_ph" placeholder="Search services (e.g., AC repair)..." autocomplete="off">
+                <div class="search-results-dropdown" id="searchResultsDropdown"></div>
+            </div>
+        </div>
+
+        <div class="nav-right desktop-menu">
+            <a href="#services" class="nav-link" data-lang="nav_services" onclick="showHomeView(event)">Services</a>
+            <a href="javascript:void(0)" class="nav-link" data-lang="nav_about" onclick="openAboutView(event)">About Us</a>
+            <a href="javascript:void(0)" class="nav-link" data-lang="nav_history" onclick="protectedNavigation('customer-dashboard.html#history')">History</a>
+            <a href="javascript:void(0)" class="nav-link" data-lang="nav_profile" onclick="protectedNavigation('customer-dashboard.html#profile')">Profile</a>
+            <a href="javascript:void(0)" class="nav-link" data-lang="nav_settings" onclick="openSettingsModal()">Settings</a>
+        </div>
+
+        <div class="nav-right mobile-menu">
+            <button class="search-toggle-mobile" onclick="toggleMobileSearch()">
+                <i class="fas fa-search"></i>
+            </button>
+            <button class="hamburger" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <!-- Mobile Search Bar Overlay -->
+            <div class="mobile-search-bar" id="mobileSearchBar">
+                <div class="search-container">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="globalSearchMobile" data-lang="search_ph" placeholder="Search for any service..." autocomplete="off">
+                    <button class="close-search-btn" onclick="toggleMobileSearch()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <div class="search-results-dropdown" id="searchResultsDropdownMobile"></div>
+                </div>
+            </div>
+
+            <div class="dropdown-sidebar" id="mobileDropdown">
+                <button class="close-btn" onclick="toggleMobileMenu()"><i class="fas fa-times"></i></button>
+                <div class="sidebar-content">
+                    <a href="#services" class="mobile-link" data-lang="nav_services" onclick="toggleMobileMenu(); showHomeView(event)">Services</a>
+                    <a href="javascript:void(0)" class="mobile-link" data-lang="nav_about" onclick="toggleMobileMenu(); openAboutView(event)">About Us</a>
+                    <a href="javascript:void(0)" class="mobile-link" data-lang="nav_history" onclick="toggleMobileMenu(); protectedNavigation('customer-dashboard.html#history')">History</a>
+                    <a href="javascript:void(0)" class="mobile-link" data-lang="nav_profile" onclick="toggleMobileMenu(); protectedNavigation('customer-dashboard.html#profile')">Profile</a>
+                    <a href="javascript:void(0)" class="mobile-link" data-lang="nav_settings" onclick="toggleMobileMenu(); openSettingsModal()">Settings</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero / Showcase Section -->
+    <main class="landing-main" id="services">
+        <div id="homeView">
+            <div class="hero-split-layout animated fadeIn">
+                <!-- Center Left: Service Selection -->
+                <div class="hero-left">
+                    <div class="services-vertical-grid">
+                        <div class="service-card theme--residential" onclick="openCategoryView('residential')">
+                            <div class="service-icon">
+                                <img src="https://img.icons8.com/fluency/96/home.png" class="icons8-img" alt="Res">
+                            </div>
+                            <div class="card-text">
+                                <h3 data-lang="hero_res">Residential Engg Services</h3>
+                                <p data-lang="hero_res_p">Expert Engineering for Your Luxury Living</p>
+                            </div>
+                        </div>
+                        <div class="service-card theme--commercial" onclick="openCategoryView('commercial')">
+                            <div class="service-icon">
+                                <img src="https://img.icons8.com/fluency/96/building.png" class="icons8-img" alt="Com">
+                            </div>
+                            <div class="card-text">
+                                <h3 data-lang="hero_com">Commercial Engg Services</h3>
+                                <p data-lang="hero_com_p">Scalable Excellence for Your Business Hub</p>
+                            </div>
+                        </div>
+                        <div class="service-card theme--hospitality" onclick="openCategoryView('hospitality')">
+                            <div class="service-icon">
+                                <img src="https://img.icons8.com/fluency/96/heart-with-pulse.png" class="icons8-img" alt="Hosp">
+                            </div>
+                            <div class="card-text">
+                                <h3 data-lang="hero_hosp">Assisted Living</h3>
+                                <p data-lang="hero_hosp_p">Caring Solutions for Enhanced Mobility</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Center Right: Image Collage -->
+                <div class="hero-right">
+                    <div class="image-collage">
+                        <div class="c-item c-1"><img src="assets/collage-5.jpg" alt="Interior"></div>
+                        <div class="c-item c-2"><img src="assets/collage-4.jpg" alt="Civil"></div>
+                        <div class="c-item c-3"><img src="assets/collage-3.jpg" alt="Cleaning"></div>
+                        <div class="c-item c-4"><img src="assets/collage-2.jpg" alt="Electronics"></div>
+                        <div class="c-item c-5"><img src="assets/collage-1.jpg" alt="Electrical"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Partner & Industries Section -->
+            <section class="industries-section animated fadeInUp" style="padding: 60px 5%; background: rgba(255,255,255,0.02);">
+                <div class="common-title-area" style="margin-bottom: 40px; opacity: 1; transform: none;">
+                    <h2 class="common-main-title">Business & Local Services</h2>
+                    <p style="color: var(--secondary-text); margin-top: 10px;">Connect with verified local suppliers and dealers across various sectors.</p>
+                </div>
+
+                <div class="industries-grid">
+                    <!-- Categories -->
+                    <div class="industry-card theme--residential" onclick="window.location.href='partner-explorer.html?cat=Cook/Chef'">
+                        <i class="fas fa-utensils"></i><span>Cook/Chef</span>
+                    </div>
+                    <div class="industry-card theme--commercial" onclick="window.location.href='partner-explorer.html?cat=Herbals'">
+                        <i class="fas fa-leaf"></i><span>Herbals</span>
+                    </div>
+                    <div class="industry-card theme--hospitality" onclick="window.location.href='partner-explorer.html?cat=Medical(Human\'s/ Vitanary)'">
+                        <i class="fas fa-hand-holding-medical"></i><span>Medical</span>
+                    </div>
+                    <div class="industry-card theme--supplier" onclick="window.location.href='partner-explorer.html?cat=Fashion'">
+                        <i class="fas fa-tshirt"></i><span>Fashion</span>
+                    </div>
+                    <div class="industry-card theme--residential" onclick="window.location.href='partner-explorer.html?cat=Foods'">
+                        <i class="fas fa-hamburger"></i><span>Foods</span>
+                    </div>
+                    <div class="industry-card theme--commercial" onclick="window.location.href='partner-explorer.html?cat=Cabs'">
+                        <i class="fas fa-taxi"></i><span>Cabs</span>
+                    </div>
+                    <div class="industry-card theme--hospitality" onclick="window.location.href='partner-explorer.html?cat=Electricals'">
+                        <i class="fas fa-bolt"></i><span>Electricals</span>
+                    </div>
+                    <div class="industry-card theme--supplier" onclick="window.location.href='partner-explorer.html?cat=Electronics'">
+                        <i class="fas fa-plug"></i><span>Electronics</span>
+                    </div>
+                    <div class="industry-card theme--residential" onclick="window.location.href='partner-explorer.html?cat=Cleaning service'">
+                        <i class="fas fa-broom"></i><span>Cleaning service</span>
+                    </div>
+                    <div class="industry-card theme--commercial" onclick="window.location.href='partner-explorer.html?cat=Furniture'">
+                        <i class="fas fa-couch"></i><span>Furniture</span>
+                    </div>
+                    <div class="industry-card theme--hospitality" onclick="window.location.href='partner-explorer.html?cat=Beauty'">
+                        <i class="fas fa-magic"></i><span>Beauty</span>
+                    </div>
+                    <div class="industry-card theme--supplier" onclick="window.location.href='partner-explorer.html?cat=Home decors'">
+                        <i class="fas fa-home"></i><span>Home decors</span>
+                    </div>
+                    <div class="industry-card theme--residential" onclick="window.location.href='partner-explorer.html?cat=Appliances'">
+                        <i class="fas fa-blender"></i><span>Appliances</span>
+                    </div>
+                    <div class="industry-card theme--commercial" onclick="window.location.href='partner-explorer.html?cat=Auto accessories'">
+                        <i class="fas fa-car-battery"></i><span>Auto accessories</span>
+                    </div>
+                    <div class="industry-card theme--hospitality" onclick="window.location.href='partner-explorer.html?cat=IT and digital services'">
+                        <i class="fas fa-laptop-code"></i><span>IT/Digital Services</span>
+                    </div>
+                    <div class="industry-card theme--supplier" onclick="window.location.href='partner-explorer.html?cat=Digital marketing'">
+                        <i class="fas fa-bullhorn"></i><span>Digital marketing</span>
+                    </div>
+                    <div class="industry-card theme--residential" onclick="window.location.href='partner-explorer.html?cat=Priest'">
+                        <i class="fas fa-pray"></i><span>Priest</span>
+                    </div>
+                    <div class="industry-card theme--commercial" onclick="window.location.href='partner-explorer.html?cat=All type Transportation'">
+                        <i class="fas fa-truck"></i><span>Transportation</span>
+                    </div>
+                    <div class="industry-card theme--hospitality" onclick="window.location.href='partner-explorer.html?cat=Toys'">
+                        <i class="fas fa-gamepad"></i><span>Toys</span>
+                    </div>
+                    <div class="industry-card theme--supplier" onclick="window.location.href='partner-explorer.html?cat=Education'">
+                        <i class="fas fa-graduation-cap"></i><span>Education</span>
+                    </div>
+                    <div class="industry-card theme--residential" onclick="window.location.href='partner-explorer.html?cat=Export and import'">
+                        <i class="fas fa-ship"></i><span>Export & Import</span>
+                    </div>
+                    <div class="industry-card theme--commercial" onclick="window.location.href='partner-explorer.html?cat=Pre-crop booking facility (Agriculture)'">
+                        <i class="fas fa-seedling"></i><span>Agriculture</span>
+                    </div>
+                    <div class="industry-card theme--hospitality" onclick="window.location.href='partner-explorer.html?cat=All types of Drones services'">
+                        <i class="fas fa-helicopter"></i><span>Drones services</span>
+                    </div>
+                    <div class="industry-card theme--supplier" onclick="window.location.href='partner-explorer.html?cat=Computer couching'">
+                        <i class="fas fa-desktop"></i><span>Computer Coaching</span>
+                    </div>
+                    <div class="industry-card theme--residential" onclick="window.location.href='partner-explorer.html?cat=Online tution facility'">
+                        <i class="fas fa-user-graduate"></i><span>Online Tuition</span>
+                    </div>
+                    <div class="industry-card theme--commercial" onclick="window.location.href='partner-explorer.html?cat=Marriage bureaus'">
+                        <i class="fas fa-ring"></i><span>Marriage bureaus</span>
+                    </div>
+                    <div class="industry-card theme--hospitality" onclick="window.location.href='partner-explorer.html?cat=Sports'">
+                        <i class="fas fa-football-ball"></i><span>Sports</span>
+                    </div>
+                    <div class="industry-card theme--supplier" onclick="window.location.href='partner-explorer.html?cat=Dance'">
+                        <i class="fas fa-music"></i><span>Dance</span>
+                    </div>
+                    <div class="industry-card theme--residential" onclick="window.location.href='partner-explorer.html?cat=Flower\'s market'">
+                        <i class="fas fa-spa"></i><span>Flowers market</span>
+                    </div>
+                    <div class="industry-card theme--commercial" onclick="window.location.href='partner-explorer.html?cat=Construction raw material suppliers'">
+                        <i class="fas fa-hard-hat"></i><span>Construction</span>
+                    </div>
+                    <div class="industry-card theme--hospitality" onclick="window.location.href='partner-explorer.html?cat=Pets'">
+                        <i class="fas fa-paw"></i><span>Pets</span>
+                    </div>
+                    <div class="industry-card theme--supplier" onclick="window.location.href='partner-explorer.html?cat=Online Documentation service'">
+                        <i class="fas fa-file-alt"></i><span>Documentation</span>
+                    </div>
+
+                    <!-- New Categories -->
+                    <div class="industry-card theme--residential" onclick="window.location.href='partner-explorer.html?cat=Salons'">
+                        <i class="fas fa-chair"></i><span>Salons</span>
+                    </div>
+                    <div class="industry-card theme--commercial" onclick="window.location.href='partner-explorer.html?cat=Tourism'">
+                        <i class="fas fa-plane-departure"></i><span>Tourism</span>
+                    </div>
+                    <div class="industry-card theme--hospitality" onclick="window.location.href='partner-explorer.html?cat=Automobiles'">
+                        <i class="fas fa-car"></i><span>Automobiles</span>
+                    </div>
+                    <div class="industry-card theme--supplier" onclick="window.location.href='partner-explorer.html?cat=Milk Dairy'">
+                        <i class="fas fa-cow"></i><span>Milk Dairy</span>
+                    </div>
+                    <div class="industry-card theme--residential" onclick="window.location.href='partner-explorer.html?cat=Fertilizers'">
+                        <i class="fas fa-seedling"></i><span>Fertilizers</span>
+                    </div>
+                    <div class="industry-card theme--commercial" onclick="window.location.href='partner-explorer.html?cat=Non-veg products'">
+                        <i class="fas fa-drumstick-bite"></i><span>Non-veg products</span>
+                    </div>
+                    <div class="industry-card theme--hospitality" onclick="window.location.href='partner-explorer.html?cat=Vegetables'">
+                        <i class="fas fa-carrot"></i><span>Vegetables</span>
+                    </div>
+                    <div class="industry-card theme--supplier" onclick="window.location.href='partner-explorer.html?cat=Event managers'">
+                        <i class="fas fa-calendar-alt"></i><span>Event managers</span>
+                    </div>
+                    <div class="industry-card theme--residential" onclick="window.location.href='partner-explorer.html?cat=Consultancy'">
+                        <i class="fas fa-user-tie"></i><span>Consultancy</span>
+                    </div>
+                    <div class="industry-card theme--commercial" onclick="window.location.href='partner-explorer.html?cat=Photography'">
+                        <i class="fas fa-camera"></i><span>Photography</span>
+                    </div>
+                    <div class="industry-card theme--hospitality" onclick="window.location.href='partner-explorer.html?cat=Fruits'">
+                        <i class="fas fa-apple-alt"></i><span>Fruits</span>
+                    </div>
+                    <div class="industry-card theme--supplier" onclick="window.location.href='partner-explorer.html?cat=Recycling materials'">
+                        <i class="fas fa-recycle"></i><span>Recycling materials</span>
+                    </div>
+                </div>
+            </section>
+
+            <style>
+                .industries-grid {
+                    display: grid;
+                    grid-template-columns: repeat(6, 1fr);
+                    gap: 1.5rem;
+                    width: 100%;
+                }
+                @media (max-width: 1024px) {
+                    .industries-grid { grid-template-columns: repeat(4, 1fr); }
+                }
+                @media (max-width: 768px) {
+                    .industries-grid { grid-template-columns: repeat(3, 1fr); }
+                }
+                @media (max-width: 480px) {
+                    .industries-grid { grid-template-columns: repeat(2, 1fr); }
+                }
+                .industry-card i {
+                    font-size: 2.2rem;
+                    color: var(--pink);
+                    transition: transform 0.3s;
+                }
+                .industry-card span {
+                    font-weight: 600;
+                    font-size: 0.95rem;
+                    color: var(--text);
+                }
+                .industry-card:hover i {
+                    transform: scale(1.15);
+                }
+                .industry-card { border-radius: 16px; padding: 25px 15px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 15px; }
+            </style>
+
+            <!-- Minimalist Section Break (The 'Classic' Underline) -->
+            <div class="minimal-divider-container">
+                <div class="minimal-divider"></div>
+            </div>
+
+            <!-- Common Services (Compact Horizontal Scroll Grid) -->
+            <section class="common-services-section">
+                <div class="common-title-area">
+                    <h2 class="common-main-title" data-lang="common_title">Common Services</h2>
+                </div>
+                
+                <div class="common-scroll-wrapper">
+                    <div class="common-horizontal-grid">
+                        <!-- 1: Short Circuit -->
+                        <div class="common-service-card theme--residential">
+                            <div class="common-img-box">
+                                <img src="assets/trending-short.png" alt="Short Circuit Repair">
+                            </div>
+                            <div class="common-info">
+                                <h3>Wire Short Circuit</h3>
+                                <p class="one-word-desc">SAFETY</p>
+                                <button type="button" class="btn-common-book" data-lang="book_now" onclick="openServiceByName('Short circuit repair', event)">
+                                    Book Now
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 2: AC Deep Cleaning -->
+                        <div class="common-service-card theme--commercial">
+                            <div class="common-img-box">
+                                <img src="assets/trending-ac.png" alt="AC Servicing">
+                            </div>
+                            <div class="common-info">
+                                <h3>AC Deep Cleaning</h3>
+                                <p class="one-word-desc">COMFORT</p>
+                                <button type="button" class="btn-common-book" data-lang="book_now" onclick="openServiceByName('Air conditioner electrical repair', event)">
+                                    Book Now
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 3: Plumbing Leak -->
+                        <div class="common-service-card theme--hospitality">
+                            <div class="common-img-box">
+                                <img src="assets/trending-plumbing.png" alt="Plumbing Leak Fix">
+                            </div>
+                            <div class="common-info">
+                                <h3>Pipe Leak Fix</h3>
+                                <p class="one-word-desc">PRECISION</p>
+                                <button type="button" class="btn-common-book" data-lang="book_now" onclick="openServiceByName('Water leakage repair', event)">
+                                    Book Now
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 4: Fan Repair -->
+                        <div class="common-service-card theme--supplier">
+                            <div class="common-img-box">
+                                <img src="assets/common-fan.png" alt="Fan Repair">
+                            </div>
+                            <div class="common-info">
+                                <h3>Fan Motor Fix</h3>
+                                <p class="one-word-desc">AIRFLOW</p>
+                                <button type="button" class="btn-common-book" data-lang="book_now" onclick="openServiceByName('Ceiling fan repair', event)">
+                                    Book Now
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 5: Switch Replacement -->
+                        <div class="common-service-card theme--residential">
+                            <div class="common-img-box">
+                                <img src="assets/common-switch.png" alt="Switch Fix">
+                            </div>
+                            <div class="common-info">
+                                <h3>Switch Update</h3>
+                                <p class="one-word-desc">EASE</p>
+                                <button type="button" class="btn-common-book" data-lang="book_now" onclick="openServiceByName('Switch replacement', event)">
+                                    Book Now
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 6: Door Lock -->
+                        <div class="common-service-card theme--commercial">
+                            <div class="common-img-box">
+                                <img src="assets/common-lock.png" alt="Lock Repair">
+                            </div>
+                            <div class="common-info">
+                                <h3>Lock Repair</h3>
+                                <p class="one-word-desc">SECURE</p>
+                                <button type="button" class="btn-common-book" data-lang="book_now" onclick="openServiceByName('Door lock fitting', event)">
+                                    Book Now
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 7: Full Home Sanitization -->
+                        <div class="common-service-card theme--hospitality">
+                            <div class="common-img-box">
+                                <img src="assets/collage-3.jpg" alt="Deep Cleaning">
+                            </div>
+                            <div class="common-info">
+                                <h3>Home Deep Clean</h3>
+                                <p class="one-word-desc">HYGIENE</p>
+                                <button type="button" class="btn-common-book" data-lang="book_now" onclick="openServiceByName('Full house cleaning', event)">
+                                    Book Now
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 8: Wall Painting -->
+                        <div class="common-service-card theme--supplier">
+                            <div class="common-img-box">
+                                <img src="assets/collage-5.jpg" alt="Interior">
+                            </div>
+                            <div class="common-info">
+                                <h3>Wall Painting</h3>
+                                <p class="one-word-desc">DESIGN</p>
+                                <button type="button" class="btn-common-book" data-lang="book_now" onclick="openServiceByName('Interior repainting', event)">
+                                    Book Now
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 9: Civil Tile Repair -->
+                        <div class="common-service-card theme--residential">
+                            <div class="common-img-box">
+                                <img src="assets/collage-4.jpg" alt="Civil">
+                            </div>
+                            <div class="common-info">
+                                <h3>Tile Crack Fix</h3>
+                                <p class="one-word-desc">REPAIR</p>
+                                <button type="button" class="btn-common-book" data-lang="book_now" onclick="openServiceByName('Tile floor repair', event)">
+                                    Book Now
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 10: CCTV Maintenance -->
+                        <div class="common-service-card theme--commercial">
+                            <div class="common-img-box">
+                                <img src="assets/collage-2.jpg" alt="CCTV">
+                            </div>
+                            <div class="common-info">
+                                <h3>CCTV Checkup</h3>
+                                <p class="one-word-desc">SECURITY</p>
+                                <button type="button" class="btn-common-book" onclick="openServiceByName('CCTV cameras', event)">
+                                    Book Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        
+        <div id="aboutView" style="display:none;">
+            <div class="breadcrumbs-container">
+                <div class="breadcrumbs">
+                    <a href="#" onclick="showHomeView(event)"><i class="fas fa-home"></i> Home</a> <span class="separator">/</span> <span class="current">About Us</span>
+                </div>
+            </div>
+
+            <div class="about-hero animated fadeIn">
+                <img src="assets/logo.png" alt="UGES" class="about-hero-logo">
+                <h1 class="about-hero-title">UJWAL GLOBAL ENGINEERING SERVICES LLP</h1>
+                <p class="about-hero-subtitle">Registered Micro Enterprise (Udyam: UDYAM-AP-20-0095617) — Officially Startup India Recognized.</p>
+            </div>
+
+            <div class="about-grid">
+                <!-- 1: Industrial Registration -->
+                <div class="about-card overview-card theme--commercial animated slideIn">
+                    <div class="about-icon-circle"><i class="fas fa-certificate"></i></div>
+                    <h3>Registration Details</h3>
+                    <div class="about-details">
+                        <p><strong>Udyam Number:</strong> UDYAM-AP-20-0095617</p>
+                        <p><strong>Classification:</strong> Micro Enterprise (2025–26)</p>
+                        <p><strong>Major Activity:</strong> Services</p>
+                        <p><strong>Social Category:</strong> General</p>
+                        <p><strong>Reg. Date:</strong> 28/03/2026</p>
+                    </div>
+                </div>
+
+                <!-- 2: Official Address -->
+                <div class="about-card theme--residential animated slideIn" style="animation-delay: 0.1s;">
+                    <div class="about-icon-circle"><i class="fas fa-map-marker-alt"></i></div>
+                    <h3>Registered Office</h3>
+                    <div class="about-details">
+                        <p><strong>Principal Place of Business:</strong></p>
+                        <p>1-28, Vijayawada Vissannapeta Road,</p>
+                        <p>Keerthirayuni Gudem, NTR District,</p>
+                        <p>Andhra Pradesh – 521230, India</p>
+                    </div>
+                </div>
+
+                <!-- 3: Contact & Timeline -->
+                <div class="about-card theme--hospitality animated slideIn" style="animation-delay: 0.2s;">
+                    <div class="about-icon-circle"><i class="fas fa-phone-alt"></i></div>
+                    <h3>Contact & Timeline</h3>
+                    <div class="about-details">
+                        <p><strong>Mobile:</strong> 7989141037</p>
+                        <p><strong>Email:</strong> uges24.7customerssupport@gmail.com</p>
+                        <p><strong>Incorporation:</strong> 19/03/2026</p>
+                        <p><strong>GST Effective:</strong> 23/03/2026</p>
+                    </div>
+                </div>
+
+                <!-- 4: Startup Certificate -->
+                <div class="about-card startup-card theme--hospitality animated slideIn" style="animation-delay: 0.3s;">
+                    <div class="startup-ribbon">STARTUP INDIA</div>
+                    <div class="startup-header">
+                        <img src="https://img.icons8.com/color/96/guarantee.png" alt="DPIIT Seal">
+                        <div class="startup-title">
+                            <h3>Govt. Recognized</h3>
+                            <p>Dept. for Promotion of Industry and Internal Trade (DPIIT)</p>
+                        </div>
+                    </div>
+                    <div class="certificate-body" style="grid-template-columns: 1fr 1fr;">
+                        <div class="cert-item">
+                            <span class="cert-label">Certificate No:</span>
+                            <span class="cert-value">DIPP251407</span>
+                        </div>
+                        <div class="cert-item">
+                            <span class="cert-label">Status:</span>
+                            <span class="cert-value badge-status">Active</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5: GST & Tax Compliance (New) -->
+                <div class="about-card theme--commercial animated slideIn" style="animation-delay: 0.4s;">
+                    <div class="about-icon-circle"><i class="fas fa-file-invoice"></i></div>
+                    <h3>GST & Tax Compliance</h3>
+                    <div class="about-details">
+                        <p><strong>GSTIN:</strong> 37AAJFU3170C1Z9</p>
+                        <p><strong>PAN:</strong> (As per LLP Records)</p>
+                        <p><strong>TAN:</strong> (As per LLP Records)</p>
+                        <p><strong>Reg. Type:</strong> Regular (GST REG-06)</p>
+                    </div>
+                </div>
+
+                <!-- 6: Administrative Jurisdiction (New) -->
+                <div class="about-card theme--residential animated slideIn" style="animation-delay: 0.5s;">
+                    <div class="about-icon-circle"><i class="fas fa-gavel"></i></div>
+                    <h3>Jurisdictional Authority</h3>
+                    <div class="about-details">
+                        <p><strong>Division:</strong> Visakhapatnam-Amaravathi</p>
+                        <p><strong>Officer:</strong> Superintendent</p>
+                        <p><strong>Official Status:</strong> LLP Incorporated (19 March 2026)</p>
+                        <p><strong>FiLLiP Approval:</strong> Legal Status Verified</p>
+                    </div>
+                </div>
+
+                <!-- 7: Designated Partners (New) -->
+                <div class="about-card theme--hospitality animated slideIn" style="animation-delay: 0.6s;">
+                    <div class="about-icon-circle"><i class="fas fa-users"></i></div>
+                    <h3>Designated Partners</h3>
+                    <div class="about-details">
+                        <p><strong>Borra Ujwal</strong> (Resident Designated Partner)</p>
+                        <p><strong>Paruchuri Sankarnadh</strong> (Resident Designated Partner)</p>
+                        <p style="font-size: 0.8rem; margin-top: 5px;">*LLP Identity & Identity Cards Verified</p>
+                    </div>
+                </div>
+
+                <!-- 8: NIC Activities -->
+                <div class="about-card theme--supplier animated slideIn" style="animation-delay: 0.7s;">
+                    <div class="about-icon-circle"><i class="fas fa-tasks"></i></div>
+                    <h3>National Industry Classification (NIC) Activities</h3>
+                    <div class="about-details" style="max-height: 250px; overflow-y: auto; padding-right: 15px;">
+                        <ul style="list-style: none; padding: 0; font-size: 0.9rem; line-height: 1.8;">
+                            <li><i class="fas fa-check-circle" style="color:var(--c1); margin-right:8px;"></i> Wholesale trade & Other non-specialised wholesale trade (Trading)</li>
+                            <li><i class="fas fa-check-circle" style="color:var(--c1); margin-right:8px;"></i> Computer programming — Writing, modifying, testing programs (Services)</li>
+                            <li><i class="fas fa-check-circle" style="color:var(--c1); margin-right:8px;"></i> Computer consultancy & facilities management (Services)</li>
+                            <li><i class="fas fa-check-circle" style="color:var(--c1); margin-right:8px;"></i> Other information technology and computer services (Services)</li>
+                            <li><i class="fas fa-check-circle" style="color:var(--c1); margin-right:8px;"></i> Web portal operations and internet-based platforms (Services)</li>
+                            <li><i class="fas fa-check-circle" style="color:var(--c1); margin-right:8px;"></i> Other information service activities (Services)</li>
+                            <li><i class="fas fa-check-circle" style="color:var(--c1); margin-right:8px;"></i> Real estate activities with own or leased property (Services)</li>
+                            <li><i class="fas fa-check-circle" style="color:var(--c1); margin-right:8px;"></i> Real estate activities on a fee or contract basis (Services)</li>
+                            <li><i class="fas fa-check-circle" style="color:var(--c1); margin-right:8px;"></i> Management consultancy activities (Services)</li>
+                            <li><i class="fas fa-check-circle" style="color:var(--c1); margin-right:8px;"></i> Technical testing and analysis (Services)</li>
+                            <li><i class="fas fa-check-circle" style="color:var(--c1); margin-right:8px;"></i> Advertising services (Services)</li>
+                            <li><i class="fas fa-check-circle" style="color:var(--c1); margin-right:8px;"></i> Market research and public opinion polling (Services)</li>
+                            <li><i class="fas fa-check-circle" style="color:var(--c1); margin-right:8px;"></i> Combined facilities support activities (Services)</li>
+                            <li><i class="fas fa-check-circle" style="color:var(--c1); margin-right:8px;"></i> Landscape care and maintenance services (Services)</li>
+                            <li><i class="fas fa-check-circle" style="color:var(--c1); margin-right:8px;"></i> Other specialized construction activities (Manufacturing)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="trust-footer animated fadeInUp">
+                <i class="fas fa-shield-alt"></i>
+                <span>UJWAL GLOBAL ENGINEERING SERVICES LLP | Udyam Registration Dated: 28/03/2026</span>
+            </div>
+        </div>
+            
+            <style>
+                .about-hero { text-align: center; padding: 4rem 2rem 2rem; width: 100%; box-sizing: border-box; }
+                .about-hero-logo { width: 140px; margin-bottom: 20px; height: auto; object-fit: contain; }
+                .about-hero-title { font-size: 2.5rem; font-weight: 700; color: var(--dark); margin-bottom: 10px; }
+                .about-hero-subtitle { color: var(--secondary-text); font-size: 1.1rem; }
+
+                .about-grid { 
+                    display: grid; 
+                    grid-template-columns: repeat(2, 1fr); 
+                    gap: 2rem; 
+                    margin: 2rem auto;
+                    width: 100%;
+                    max-width: 1200px;
+                    padding: 0 20px;
+                    box-sizing: border-box;
+                }
+
+                .about-card { 
+                    background: var(--card-bg); 
+                    border: 1px solid var(--border); 
+                    border-radius: 24px; 
+                    padding: 2.5rem;
+                    position: relative;
+                    box-shadow: 0 10px 30px var(--shadow);
+                    width: 100%;
+                    box-sizing: border-box;
+                }
+
+                .about-icon-circle {
+                    width: 50px; height: 50px; background: rgba(255, 46, 99, 0.1); color: var(--primary);
+                    border-radius: 12px; display: flex; align-items: center; justify-content: center;
+                    font-size: 1.5rem; margin-bottom: 20px;
+                }
+
+                .about-card h3 { font-size: 1.4rem; font-weight: 700; margin-bottom: 15px; color: var(--dark); }
+                .about-details p { margin: 8px 0; color: var(--secondary-text); line-height: 1.5; font-size: 0.95rem; }
+                .about-details strong { color: var(--dark); }
+
+                .about-seal { margin-top: 20px; font-size: 0.8rem; font-weight: 700; color: #2ecc71; display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+                /* Startup Card Speciality */
+                .startup-card { border: 2px solid #FFD369; background: linear-gradient(135deg, #fff, rgba(255, 211, 105, 0.05)); }
+                .startup-ribbon { 
+                    position: absolute; top: 20px; right: -30px; background: #FFD369; color: #000;
+                    padding: 5px 40px; transform: rotate(45deg); font-weight: 800; font-size: 0.7rem; letter-spacing: 1px;
+                }
+                .startup-header { display: flex; align-items: center; gap: 20px; margin-bottom: 2rem; }
+                .startup-header img { width: 70px; height: auto; }
+                .startup-title p { margin: 0; font-size: 0.9rem; color: #64748b; }
+
+                .certificate-body { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; border-top: 1px solid #FFD369; padding-top: 20px; }
+                .cert-item { display: flex; flex-direction: column; }
+                .cert-label { font-size: 0.75rem; color: #64748b; font-weight: 600; text-transform: uppercase; }
+                .cert-value { font-size: 1rem; font-weight: 700; color: var(--dark); margin-top: 5px; }
+                .badge-status { color: #2ecc71; background: rgba(46, 204, 113, 0.1); padding: 2px 8px; border-radius: 4px; display: inline-block; }
+
+                .trust-footer { 
+                    margin-top: 4rem; padding: 2rem; background: var(--bg); border: 1.5px dashed var(--border); border-radius: 20px;
+                    display: flex; align-items: center; justify-content: center; gap: 15px; color: var(--secondary-text);
+                    font-weight: 500; text-align: center; width: 100%; box-sizing: border-box;
+                }
+                .trust-footer i { font-size: 1.5rem; color: #2ecc71; }
+
+                @media (max-width: 768px) {
+                    .about-hero { padding: 3rem 1rem 1.5rem; }
+                    .about-hero-title { font-size: 1.8rem; line-height: 1.2; }
+                    .about-hero-subtitle { font-size: 1rem; }
+                    
+                    .about-grid { 
+                        display: flex;
+                        flex-direction: column;
+                        gap: 1.5rem; 
+                        padding: 0 15px;
+                        margin-top: 1.5rem;
+                        width: 100%;
+                    }
+
+                    .about-card { padding: 1.5rem; width: 100% !important; max-width: 100%; grid-column: auto !important; }
+                    
+                    .startup-header { flex-direction: column; text-align: center; gap: 10px; }
+                    .startup-title h3 { font-size: 1.2rem; }
+                    .startup-ribbon { font-size: 0.6rem; top: 15px; right: -35px; }
+                    
+                    .certificate-body { grid-template-columns: 1fr; gap: 15px; text-align: center; }
+                    .cert-item { padding: 10px; background: rgba(0,0,0,0.02); border-radius: 10px; }
+                    
+                    .trust-footer { margin-top: 2rem; padding: 1.5rem; font-size: 0.9rem; flex-direction: column; }
+                }
+
+                @media (min-width: 769px) and (max-width: 1024px) {
+                    .about-grid { grid-template-columns: repeat(2, 1fr); padding: 0 40px; }
+                    .about-hero-title { font-size: 2.2rem; }
+                }
+            </style>
+        </div>
+
+        <!-- Settings Modal (Branded Dropdown Style) -->
+        <div id="settingsModal" class="modal-overlay" onclick="closeSettingsModal(event)">
+            <div class="modal-content animated zoomIn" onclick="event.stopPropagation()" style="max-width: 500px;">
+                    <img src="assets/logo.png" alt="UGES Logo" class="modal-logo-legend" style="width: 120px; height: auto; object-fit: contain;">
+                <button class="modal-close" onclick="closeSettingsModal()"><i class="fas fa-times"></i></button>
+                <div class="modal-body">
+                    <h2 data-lang="settings_title" style="margin-bottom: 1.5rem;">App Settings</h2>
+                    
+                    <div style="margin-bottom: 2rem; text-align: left;">
+                        <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-palette" style="color:var(--pink)"></i> <span data-lang="setting_theme">Personalize Theme</span>
+                        </h3>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="opt-btn theme-opt" id="theme-white" onclick="setTheme('white')" style="flex: 1; padding: 12px; border-radius: 10px; border: 2px solid var(--border); background: var(--card-bg); color: var(--text); font-weight: 600; cursor: pointer;">White</button>
+                            <button class="opt-btn theme-opt" id="theme-dark" onclick="setTheme('dark')" style="flex: 1; padding: 12px; border-radius: 10px; border: 2px solid var(--border); background: var(--card-bg); color: var(--text); font-weight: 600; cursor: pointer;">Dark</button>
+                            <button class="opt-btn theme-opt" id="theme-default" onclick="setTheme('default')" style="flex: 1; padding: 12px; border-radius: 10px; border: 2px solid var(--border); background: var(--card-bg); color: var(--text); font-weight: 600; cursor: pointer;">Default</button>
+                        </div>
+                    </div>
+
+                    <div style="text-align: left;">
+                        <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-globe" style="color:var(--blue)"></i> <span data-lang="setting_lang">Choose Language</span>
+                        </h3>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button class="opt-btn lang-opt" id="lang-en" onclick="setLang('en')" style="flex: 1; min-width: 100px; padding: 12px; border-radius: 10px; border: 2px solid var(--border); background: var(--card-bg); color: var(--text); font-weight: 600; cursor: pointer;">English</button>
+                            <button class="opt-btn lang-opt" id="lang-te" onclick="setLang('te')" style="flex: 1; min-width: 100px; padding: 12px; border-radius: 10px; border: 2px solid var(--border); background: var(--card-bg); color: var(--text); font-weight: 600; cursor: pointer;">తెలుగు</button>
+                            <button class="opt-btn lang-opt" id="lang-hi" onclick="setLang('hi')" style="flex: 1; min-width: 100px; padding: 12px; border-radius: 10px; border: 2px solid var(--border); background: var(--card-bg); color: var(--text); font-weight: 600; cursor: pointer;">हिन्दी</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Robust Theme & Translation System -->
+        <style>
+            :root { 
+                --bg: #ffffff; --text: #1e293b; --secondary-text: #64748b; 
+                --card-bg: #ffffff; --border: #e2e8f0; --shadow: rgba(0,0,0,0.05); 
+                --input-bg: rgba(0,0,0,0.03); --input-text: #1e293b;
+            }
+            [data-theme="dark"] { 
+                --bg: #0f172a; --text: #f1f5f9; --secondary-text: #94a3b8; 
+                --card-bg: #1e293b; --border: #334155; --shadow: rgba(0,0,0,0.6); 
+                --input-bg: rgba(255,255,255,0.05); --input-text: #f1f5f9;
+            }
+            
+            body, .landing-body, .landing-main { background: var(--bg) !important; color: var(--text) !important; transition: all 0.3s ease; }
+            .navbar, .dropdown-sidebar, .modal-content, .search-results-dropdown { background: var(--card-bg) !important; border-color: var(--border) !important; box-shadow: 0 10px 40px var(--shadow) !important; }
+            
+            /* PREMIUM CARD THEME & EFFECTS */
+            .service-card, .common-service-card, .industry-card, .about-card {
+                position: relative;
+                overflow: hidden !important;
+                background: var(--card-bg) !important;
+                border: 1px solid var(--border) !important;
+                transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease, border-color 0.4s ease !important;
+                transform: translateZ(0);
+            }
+
+            .service-card::before, .common-service-card::before, .industry-card::before, .about-card::before {
+                content: '';
+                position: absolute;
+                inset: -2px;
+                background: linear-gradient(var(--shineAngle, 90deg), rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.8) 30%, rgba(255, 255, 255, 0) 65%);
+                opacity: 0;
+                transform: translateX(-100%) rotate(0.0001deg);
+                transition: opacity 0.3s ease, transform 0.8s cubic-bezier(.2,.8,.2,1);
+                pointer-events: none;
+                z-index: 2;
+            }
+
+            .service-card::after, .common-service-card::after, .industry-card::after, .about-card::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: var(--pattern, none);
+                opacity: var(--patternOpacity, 0.1);
+                transform: translateZ(0);
+                pointer-events: none;
+                z-index: 1;
+            }
+
+            .service-card:hover, .common-service-card:hover, .industry-card:hover, .about-card:hover {
+                transform: translateY(-10px) !important;
+                box-shadow: 0 20px 40px var(--shadow) !important;
+                border-color: var(--c1, var(--pink)) !important;
+                z-index: 5;
+            }
+
+            .service-card:hover::before, .common-service-card:hover::before, .industry-card:hover::before, .about-card:hover::before {
+                opacity: 1;
+                transform: translateX(100%) rotate(0.0001deg);
+            }
+
+            /* Theme Variants */
+            .theme--residential { 
+                --c1: #22c55e; --shineAngle: 110deg; 
+                background: radial-gradient(300px at 20% 0%, rgba(34,197,94,0.1), transparent) !important;
+            }
+            .theme--residential::after { --patternOpacity: 0.1; --pattern: repeating-linear-gradient(135deg, rgba(34,197,94,0.08) 0 6px, transparent 6px 16px); }
+
+            .theme--commercial { 
+                --c1: #3b82f6; --shineAngle: 70deg;
+                background: radial-gradient(300px at 10% 5%, rgba(59,130,246,0.1), transparent) !important;
+            }
+            .theme--commercial::after { --patternOpacity: 0.08; --pattern: repeating-linear-gradient(45deg, rgba(59,130,246,0.08) 0 2px, transparent 2px 12px); }
+
+            .theme--hospitality { 
+                --c1: #ec4899; --shineAngle: 95deg;
+                background: radial-gradient(300px at 25% 0%, rgba(236,72,153,0.1), transparent) !important;
+            }
+            .theme--hospitality::after { 
+                --patternOpacity: 0.08; --pattern: radial-gradient(circle at 20% 20%, rgba(236,72,153,0.15) 0 2px, transparent 3px 55px);
+                animation: bubbleDrift 10s ease-in-out infinite;
+            }
+
+            .theme--supplier { 
+                --c1: #ef4444; --shineAngle: 120deg;
+                background: radial-gradient(300px at 10% 10%, rgba(239,68,68,0.1), transparent) !important;
+            }
+            .theme--supplier::after { --patternOpacity: 0.08; --pattern: repeating-linear-gradient(0deg, rgba(239,68,68,0.08) 0 1px, transparent 1px 14px); }
+
+            @keyframes bubbleDrift {
+                0% { transform: translate3d(0,0,0) scale(1); }
+                50% { transform: translate3d(10px,-10px,0) scale(1.02); }
+                100% { transform: translate3d(0,0,0) scale(1); }
+            }
+
+            .card-text h3, .card-text p, .common-info h3, .modal-subtitle, .nav-link, .mobile-link, .footer-info p, .landing-footer p, .search-item-title { color: var(--text) !important; position: relative; z-index: 3; }
+            .one-word-desc, .search-item-context, .nav-link, .mobile-link { color: var(--secondary-text) !important; position: relative; z-index: 3; }
+            .service-icon, .icons8-img, .fa-utensils, .fa-leaf, .fa-hand-holding-medical, .fa-tshirt, .fa-hamburger, .fa-taxi, .fa-bolt, .fa-plug, .fa-broom, .fa-couch, .fa-magic, .fa-home, .fa-blender, .fa-car-battery, .fa-laptop-code, .fa-bullhorn, .fa-pray, .fa-truck, .fa-gamepad, .fa-graduation-cap, .fa-ship, .fa-seedling, .fa-helicopter, .fa-desktop, .fa-user-graduate, .fa-ring, .fa-football-ball, .fa-music, .fa-spa, .fa-hard-hat, .fa-paw, .fa-file-alt { position: relative; z-index: 3; }
+            
+            .search-container input, .mobile-search-bar input { background: var(--input-bg) !important; color: var(--input-text) !important; border: 1px solid var(--border) !important; }
+            .opt-btn.active { border-color: var(--pink) !important; color: var(--pink) !important; background: rgba(255, 46, 99, 0.05) !important; }
+            
+            /* Icons8 Fluency Style */
+            .icons8-img { width: 32px; height: 32px; vertical-align: middle; object-fit: contain; }
+            .cat-icon .icons8-img { width: 64px; height: 64px; }
+            .group-icon-circle .icons8-img { width: 48px; height: 48px; }
+            .search-item-icon .icons8-img { width: 24px; height: 24px; }
+            .sub-item-icon .icons8-img { width: 40px; height: 40px; }
+            .breadcrumbs .icons8-img { width: 20px; height: 20px; margin: 0 4px; position: relative; top: -1px; }
+            .modal-body h2 .icons8-img { width: 44px; height: 44px; margin-right: 12px; }
+            .section-header h2 .icons8-img { width: 44px; height: 44px; margin-right: 12px; }
+            .service-ul li .icons8-img { width: 18px; height: 18px; margin-right: 8px; }
+            
+            /* Fallback FontAwesome Styles */
+            .fa-backup { font-size: inherit; }
+            .cat-icon .fa-backup { font-size: 4rem; }
+            .group-icon-circle .fa-backup { font-size: 2rem; color: #fff !important; }
+        </style>
+        
+        <script src="js/i18n.js"></script>
+        <script>
+            window.openSettingsModal = () => { document.getElementById('settingsModal').classList.add('active'); document.body.style.overflow = 'hidden'; };
+            window.closeSettingsModal = (e) => {
+                if(!e || e.target.classList.contains('modal-overlay') || e.target.classList.contains('modal-close') || e.target.closest('.modal-close')) {
+                    document.getElementById('settingsModal').classList.remove('active'); document.body.style.overflow = 'auto';
+                }
+            };
+
+            window.setTheme = (mode) => {
+                let actualTheme = mode;
+                if(mode === 'default') actualTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                document.body.setAttribute('data-theme', actualTheme);
+                localStorage.setItem('uges_theme', mode);
+                document.querySelectorAll('.theme-opt').forEach(b => b.classList.toggle('active', b.id === 'theme-' + mode));
+            };
+
+            window.setLang = (code) => {
+                localStorage.setItem('uges_lang', code);
+                applyLang(code);
+            };
+
+            function applyLang(code) {
+                if (window.applyGlobalLang) window.applyGlobalLang();
+                // Sync settings buttons
+                document.querySelectorAll('.lang-opt').forEach(b => b.classList.toggle('active', b.id === 'lang-' + code));
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                setTheme(localStorage.getItem('uges_theme') || 'white');
+                applyLang(localStorage.getItem('uges_lang') || 'en');
+                
+                // URL View Handling
+                const urlParams = new URLSearchParams(window.location.search);
+                if (urlParams.get('view') === 'about') {
+                    openAboutView();
+                }
+            });
+
+            window.openAboutView = (event) => {
+                if(event) event.preventDefault();
+                document.getElementById('homeView').style.display = 'none';
+                document.getElementById('categoryView').style.display = 'none';
+                document.getElementById('subcategoryView').style.display = 'none';
+                document.getElementById('aboutView').style.display = 'block';
+                window.scrollTo(0, 0);
+            };
+
+            window.protectedNavigation = (target) => {
+                const userEmail = localStorage.getItem('uges_customer_email');
+                if (userEmail) {
+                    window.location.href = target;
+                } else {
+                    // Force customer login view
+                    sessionStorage.setItem('selected_login_role', 'customer');
+                    // Save target to return after login if needed
+                    sessionStorage.setItem('login_redirect', target);
+                    window.location.href = 'main-login.html';
+                }
+            };
+        </script>
+
+        <div id="categoryView"></div>
+        <div id="subcategoryView"></div>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section footer-brand">
+                <div class="footer-logo-text">
+                    <img src="assets/logo.png" alt="UGES">
+                    <span>UGES</span>
+                </div>
+                <p>Bridging the gap between users and world-class engineering excellence with precision and scalability.</p>
+            </div>
+            
+            <div class="footer-section footer-contact">
+                <h3>Contact Us</h3>
+                <p><i class="fas fa-envelope"></i> <a href="mailto:uges24.7customerssupport@gmail.com">uges24.7customerssupport@gmail.com</a></p>
+                <p><i class="fas fa-map-marker-alt"></i> 1-28, Keerthirayuni Gudem, Chandrala, Mylavaram, Krishna District – 521230, Andhra Pradesh, India</p>
+            </div>
+            
+            <div class="footer-section footer-social">
+                <h3>Follow Us</h3>
+                <div class="social-links">
+                    <a href="https://www.facebook.com/share/1bjsV27gtU/" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://x.com/ujwal24883" target="_blank" title="X (Twitter)"><i class="fab fa-x-twitter"></i></a>
+                    <a href="https://www.instagram.com/uges.2224?utm_source=qr&igsh=bXQybTF4bmMzMThs" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="https://www.linkedin.com/in/ujwal-borra-257131317?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" target="_blank" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="https://youtube.com/@uges.2224?si=MRIBSp_SHrb0wROQ" target="_blank" title="YouTube"><i class="fab fa-youtube"></i></a>
+                    <a href="https://wa.me/919346686110" target="_blank" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p data-lang="footer_copy">&copy; 2026 Ujwal Global Engineering Services. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Service Details Modal (Branded Mini Screen) -->
+    <div id="serviceDetailModal" class="modal-overlay" onclick="closeServiceModal(event)">
+        <div class="modal-content animated zoomIn" onclick="event.stopPropagation()">
+            <!-- Branded Header and Body injected via JS -->
+        </div>
+    </div>
+
+    <script src="js/services-data.js"></script>
+    <script src="js/landing-logic.js"></script>
+
+    <script>
+        function toggleMobileMenu() {
+            const dropdown = document.getElementById('mobileDropdown');
+            dropdown.classList.toggle('active');
+            // Close search if opening menu
+            document.getElementById('mobileSearchBar').classList.remove('active');
+        }
+
+        function toggleMobileSearch() {
+            const searchBar = document.getElementById('mobileSearchBar');
+            const isActive = searchBar.classList.toggle('active');
+            
+            if(isActive) {
+                document.getElementById('globalSearchMobile').focus();
+            } else {
+                // Clear search upon closing to ensure a fresh experience
+                const searchInput = document.getElementById('globalSearchMobile');
+                const searchDropdown = document.getElementById('searchResultsDropdownMobile');
+                if (searchInput) searchInput.value = '';
+                if (searchDropdown) {
+                    searchDropdown.innerHTML = '';
+                    searchDropdown.classList.remove('active');
+                }
+            }
+            // Close sidebar if opening search
+            document.getElementById('mobileDropdown').classList.remove('active');
+        }
+
+        // Close sidebar when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('mobileDropdown');
+            const hamburger = document.querySelector('.hamburger');
+            if (dropdown.classList.contains('active') && !dropdown.contains(event.target) && !hamburger.contains(event.target)) {
+                dropdown.classList.remove('active');
+            }
+        });
+
+        // Mobile Touch Feedback Delegator
+        document.addEventListener('touchstart', (e) => {
+            const card = e.target.closest('.common-service-card');
+            if (card) {
+                document.querySelectorAll('.common-service-card').forEach(c => c.classList.remove('touch-active'));
+                card.classList.add('touch-active');
+            }
+        }, {passive: true});
+
+        document.addEventListener('touchend', (e) => {
+            if (!e.target.closest('.common-service-card')) {
+                document.querySelectorAll('.common-service-card').forEach(c => c.classList.remove('touch-active'));
+            }
+        }, {passive: true});
+
+    </script>
+</body>
+</html>
